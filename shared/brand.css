@@ -1,0 +1,37 @@
+/* Fonts, brand colours and page transitions shared by all three pages.
+   Nothing here styles an element directly. */
+@font-face {
+  font-family: 'Anybody';
+  src: url('fonts/anybody.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('fonts/hanken.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* Taken from an enamelled espresso machine: mint panels, plum badge, steel body, a red-hot lamp. */
+  --mint: #bfe6d3;
+  --mint-deep: #6fbf9f;
+  --plum: #46123a;
+  --steel: #c9d1d6;
+  --steel-dark: #56636c;
+  --porcelain: #f7faf9;
+  --lamp: #ff5a36;
+  /* Sales is always plum and purchasing always petrol, on every page. */
+  --sd: #8a1f66;
+  --mm: #0a6b70;
+
+  --font-display: 'Anybody', 'Arial Black', sans-serif;
+  --font-text: 'Hanken Grotesk', 'Segoe UI', sans-serif;
+}
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
