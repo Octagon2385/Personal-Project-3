@@ -1,4 +1,4 @@
-// Sales: Manage Sales Orders, Outbound Deliveries, Billing Documents.
+// Sales: Manage Sales Orders.
 (() => {
   'use strict';
   const FE = window.FE;
@@ -57,6 +57,7 @@
     actions: [
       { id: 'nextStep', label: 'Take next step', enabled: (ids) => ids.length > 0, run: (ids) => act.nextStep(ids) },
       { id: 'releaseCreditBlock', label: 'Release credit block', enabled: (ids) => ids.length === 1 && store.blocked(store.find('order', ids[0])), run: (ids) => act.release(store.find('order', ids[0])) },
+      { id: 'copyOrder', label: 'Copy', copy: true, enabled: (ids) => ids.length === 1, run: (ids) => act.copyOrder(store.find('order', ids[0])) },
       { id: 'checkAvailability', ext: 'actCheck', label: 'Check availability', enabled: (ids) => ids.length > 0, run: (ids) => act.checkAvailability(ids) },
     ],
     kpis: () => {
@@ -116,9 +117,9 @@
         { id: 'DocumentFlow', label: 'Document flow', ext: 'secFlow', draw: (o) => D.flow(store.flow(o), flowTarget(o)) },
         { id: 'Schedule', label: 'Delivery', subs: [
           { id: 'promiseTimeline', label: 'Promise timeline', ext: 'subTimeline', draw: (o) => D.timeline(o) },
-          { id: 'Deliveries', label: 'Outbound delivery', table: { entity: 'OutboundDelivery', nav: '_OutboundDelivery', rows: (o) => (o.delivery ? [o] : []), empty: 'No delivery yet. It is created with Create delivery.', fields: () => FE.defs.deliveries.fields, columns: [{ p: 'DeliveryDocument', w: 8 }, { p: 'OverallGoodsMovementStatus', w: 9 }, { p: 'DeliveryDate', w: 8 }, { p: 'ShippingPlant', w: 9 }] } },
+          { id: 'Deliveries', label: 'Outbound delivery', table: { entity: 'OutboundDelivery', nav: '_OutboundDelivery', rows: (o) => (o.delivery ? [o] : []), empty: 'No delivery yet. It is created with Create delivery.', fields: () => FE.defs.deliveries.fields, opens: (o) => o.delivery, columns: [{ p: 'DeliveryDocument', w: 8, link: true }, { p: 'OverallGoodsMovementStatus', w: 9 }, { p: 'DeliveryDate', w: 8 }, { p: 'ShippingPlant', w: 9 }] } },
         ] },
-        { id: 'Billing', label: 'Billing', table: { entity: 'BillingDocument', nav: '_BillingDocument', rows: (o) => (o.invoice ? [o] : []), empty: 'No billing document yet. It follows the goods issue.', fields: () => FE.defs.billing.fields, columns: [{ p: 'BillingDocument', w: 8 }, { p: 'BillingDocumentDate', w: 8 }, { p: 'NetDueDate', w: 8 }, { p: 'InvoiceClearingStatus', w: 8 }, { p: 'TotalNetAmount', w: 8 }] } },
+        { id: 'Billing', label: 'Billing', table: { entity: 'BillingDocument', nav: '_BillingDocument', rows: (o) => (o.invoice ? [o] : []), empty: 'No billing document yet. It follows the goods issue.', fields: () => FE.defs.billing.fields, opens: (o) => o.invoice, columns: [{ p: 'BillingDocument', w: 8, link: true }, { p: 'BillingDocumentDate', w: 8 }, { p: 'NetDueDate', w: 8 }, { p: 'InvoiceClearingStatus', w: 8 }, { p: 'TotalNetAmount', w: 8 }] } },
         { id: 'History', label: 'History', ext: 'secHistory', draw: (o) => FE.op.history('order', o) },
       ],
     },
@@ -133,43 +134,8 @@
   const flowTarget = (o) => (s) => {
     if (['Purchase order'].includes(s.type) && store.find('purchase', s.id)) return () => FE.app.go(s.id);
     if (s.type === 'Goods receipt') { const receipt = store.receipts().find((r) => r.id === s.id); return receipt ? () => FE.app.go(receipt.purchase) : null; }
-    if (s.type === 'Purchase requisition') return () => FE.list.openWith('requisitions', {});
-    if (s.type === 'Outbound delivery') return () => FE.op.toSection('Schedule');
-    if (s.type === 'Invoice') return () => FE.op.toSection('Billing');
+    if (s.type === 'Purchase requisition') return () => FE.app.go(s.id);
+    if (['Outbound delivery', 'Invoice'].includes(s.type)) return () => FE.app.go(s.id);
     return s.id === o.id ? () => FE.op.toSection('Items') : null;
-  };
-
-  // Outbound deliveries and billing documents are read from the sales orders they belong to. -----------------
-  const dueDay = (o) => billedDay(o) + parseInt(S.customer(o.customer).terms, 10);
-  const billedDay = (o) => (o.billed === undefined ? o.requested : o.billed);
-  const following = { SalesOrder: ref('Sales order', (o) => o.id, 'order'), SoldToParty: orderFields.SoldToParty, ShippingPlant: orderFields.ShippingPlant };
-  FE.defs.deliveries = {
-    key: 'deliveries', area: 'SD', icon: 'truck', title: 'Outbound Deliveries', one: 'Outbound delivery', many: 'Outbound deliveries', entity: 'OutboundDelivery', base: 'I_OutboundDeliveryTP_2', service: 'OrderService', list: 'OutboundDeliveryList',
-    rows: () => S.orders.filter((o) => o.delivery), opens: (o) => o.id,
-    fields: {
-      DeliveryDocument: field('Outbound delivery', (o) => o.delivery, { key: true }), ...following,
-      DeliveryDate: date('Delivery date', (o) => o.requested),
-      OverallGoodsMovementStatus: status('Goods issue', (o) => (step(o) >= 2 ? { text: 'Posted', crit: 3 } : { text: 'Picking', crit: 5 }), { fixed: true, options: ['Posted', 'Picking'] }),
-      TotalNetAmount: orderFields.TotalNetAmount,
-    },
-    search: (o) => [o.delivery, o.id, S.customer(o.customer).name].join(' '),
-    filters: ['SoldToParty', 'ShippingPlant', 'OverallGoodsMovementStatus'],
-    columns: [{ p: 'DeliveryDocument', imp: 'High', w: 9 }, { p: 'SalesOrder', imp: 'High', w: 8 }, { p: 'SoldToParty', imp: 'High', w: 13 }, { p: 'OverallGoodsMovementStatus', imp: 'High', w: 8 }, { p: 'DeliveryDate', imp: 'Medium', w: 9 }, { p: 'ShippingPlant', imp: 'Medium', w: 9 }, { p: 'TotalNetAmount', imp: 'Low', w: 8 }],
-    sort: { p: 'DeliveryDocument', desc: true }, tabs: [{ key: 'All', label: 'All' }], variants: [],
-    actions: [{ id: 'postGoodsIssue', label: 'Post goods issue', enabled: (ids) => ids.some((id) => store.find('order', id).stage === 'Picking'), run: (ids) => act.nextStep(ids.filter((id) => store.find('order', id).stage === 'Picking')) }],
-  };
-  FE.defs.billing = {
-    key: 'billing', area: 'SD', icon: 'invoice', title: 'Billing Documents', one: 'Billing document', many: 'Billing documents', entity: 'BillingDocument', base: 'I_BillingDocumentTP', service: 'OrderService', list: 'BillingDocumentList',
-    rows: () => S.orders.filter((o) => o.invoice), opens: (o) => o.id,
-    fields: {
-      BillingDocument: field('Billing document', (o) => o.invoice, { key: true }), ...following,
-      BillingDocumentDate: date('Billing date', billedDay), NetDueDate: date('Due on', dueDay, { crit: (o) => (o.stage !== 'Paid' && dueDay(o) < 0 ? 1 : 0) }),
-      InvoiceClearingStatus: status('Payment', (o) => (o.stage === 'Paid' ? { text: 'Paid', crit: 3 } : dueDay(o) < 0 ? { text: 'Overdue', crit: 1 } : { text: 'Open', crit: 0 }), { fixed: true, options: ['Paid', 'Open', 'Overdue'] }),
-      TotalNetAmount: orderFields.TotalNetAmount,
-    },
-    search: (o) => [o.invoice, o.id, S.customer(o.customer).name].join(' '),
-    filters: ['SoldToParty', 'InvoiceClearingStatus'],
-    columns: [{ p: 'BillingDocument', imp: 'High', w: 9 }, { p: 'SalesOrder', imp: 'High', w: 8 }, { p: 'SoldToParty', imp: 'High', w: 13 }, { p: 'InvoiceClearingStatus', imp: 'High', w: 8 }, { p: 'BillingDocumentDate', imp: 'Medium', w: 8 }, { p: 'NetDueDate', imp: 'Medium', w: 8 }, { p: 'TotalNetAmount', imp: 'High', w: 8 }],
-    sort: { p: 'BillingDocument', desc: true }, tabs: [{ key: 'All', label: 'All' }], variants: [], actions: [],
   };
 })();

@@ -21,6 +21,7 @@
   const BLOCKS = {
     Chart: ['the-chart-building-block-52d065a', 'Reads UI.Chart and draws the chart with its toolbar.'], Table: ['the-table-building-block-3801656', 'Reads UI.LineItem and draws the table, with sorting, filtering and loading.'],
     FilterBar: ['the-filterbar-building-block-7838611', 'Reads UI.SelectionFields and filters the table it is linked to.'], Status: ['the-status-building-block-8d8d810', 'Reads one UI.DataPoint and shows its value, colour and icon.'],
+    AlwaysEditableField: ['the-alwayseditablefield-building-block-67add6d', 'A field that can be changed without Edit. Your code saves the value.'], RichTextEditor: ['the-richtexteditor-building-block-7bd2767', 'A text editor with formatting. The app chooses the buttons.'],
   };
   X.info = (id) => {
     if (X.KINDS[X.kind(id)].home) return FE.homeParts.info(id);
@@ -99,7 +100,7 @@
     h('p', { class: 'dim' }, 'SAP\u2019s advice: \u201cusing as much SAP Fiori elements as possible and as much freestyle SAPUI5 as needed\u201d. ', h('a', { class: 'link', href: `${GUIDE}developing-apps-with-modern-concepts-guidance-for-developers-4cb54eb.md`, target: '_blank', rel: 'noopener' }, 'Guidance for developers', icon('external')))];
 
   // The panel itself --------------------------------------------------------------------------------------------------
-  const TABS = [['inspect', 'Inspect', () => (X.selected ? details(X.selected) : index())], ['ext', 'Extensions', catalogue], ['limits', 'Limits', limits]];
+  const TABS = [['inspect', 'Inspect', () => (X.selected ? details(X.selected) : index())], ['ext', 'Extensions', catalogue], ['terms', 'Annotations', () => FE.terms.view()], ['limits', 'Limits', limits]];
   const tabBar = () => {
     const bar = h('div', { class: 'panel__t', role: 'tablist', 'aria-label': 'Panel' }, TABS.map(([id, name]) => h('button', { type: 'button', role: 'tab', class: 'tab', id: `pt-${id}`, 'aria-selected': String(X.tab === id), 'aria-controls': 'panelbody', tabindex: X.tab === id ? '0' : '-1', 'data-fk': `pt:${id}`, onclick: () => X.show(id) }, name)));
     ui.tabKeys(bar);

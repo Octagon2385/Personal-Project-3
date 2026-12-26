@@ -1,0 +1,91 @@
+/* What annotations draw: micro charts, stars, progress bars, pictures, and parts of the list report. */
+:root { --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'%3E%3Cpath d='M10 1l2.700 6 6.500.600-4.900 4.300 1.500 6.400L10 14.900l-5.800 3.400 1.500-6.400L.800 7.600l6.500-.600zM30 1l2.700 6 6.500.600-4.900 4.300 1.500 6.400-5.800-3.400-5.800 3.400 1.500-6.400-4.900-4.300 6.500-.600zM50 1l2.700 6 6.500.600-4.900 4.300 1.500 6.400-5.800-3.400-5.800 3.400 1.500-6.400-4.900-4.300 6.500-.600zM70 1l2.700 6 6.500.600-4.900 4.300 1.500 6.400-5.800-3.400-5.800 3.400 1.500-6.400-4.900-4.300 6.500-.600zM90 1l2.700 6 6.500.600-4.900 4.300 1.500 6.400-5.800-3.400-5.800 3.400 1.500-6.400-4.900-4.300 6.500-.600z'/%3E%3C/svg%3E") 0 0 / 5rem 1rem; }
+.mc { display: flex; align-items: center; gap: .5rem; min-width: 0; --tone: var(--neu-line); }
+.mc small, .prog small { font-size: .8125rem; line-height: 1.2; }
+.mc > svg, .mc svg { flex: none; }
+.mc.crit--negative, .prog.crit--negative { --tone: var(--c-bad); }
+.mc.crit--critical, .prog.crit--critical { --tone: var(--c-crit); }
+.mc.crit--positive, .prog.crit--positive { --tone: var(--c-good); }
+.mc__rest { fill: none; stroke: var(--line); stroke-width: 5; }
+.mc--radial { position: relative; }
+.mc--radial svg { width: 3.5rem; height: 3.5rem; }
+.mc--radial b { position: absolute; left: 0; width: 3.5rem; text-align: center; font-size: .8125rem; }
+.mc--radial .mc__on { fill: none; stroke: var(--tone); stroke-width: 5; transition: stroke-dasharray .5s cubic-bezier(.2, .8, .2, 1); }
+.mc--harvey svg { width: 1.375rem; height: 1.375rem; }
+.mc--harvey .mc__rest { stroke: var(--tone); stroke-width: 3; }
+.mc--harvey .mc__on { fill: var(--tone); }
+.mc--bullet { display: grid; gap: .1875rem; min-width: 6rem; }
+.mc__track { position: relative; display: flex; height: .625rem; border-radius: .125rem; background: var(--neu-bg); box-shadow: inset 0 0 0 1px var(--line); }
+.mc__track > i { width: var(--size); height: 100%; border-radius: .125rem; background: var(--tone); }
+.mc__track > b { position: absolute; inset-block: -.1875rem; left: var(--from); width: 2px; background: var(--text); }
+.mc--area { display: grid; gap: .125rem; min-width: 6rem; }
+.hf .mc--area { width: 12rem; }
+.mc--area svg { width: 100%; height: 1.75rem; }
+.hf .mc--area svg { height: 2.25rem; }
+.mc--area path { fill: none; vector-effect: non-scaling-stroke; }
+.mc--area .mc__fill { fill: color-mix(in srgb, var(--tone) 28%, transparent); }
+.mc--area .mc__line { stroke: var(--tone); stroke-width: 2; }
+.mc--area .mc__limit { stroke: var(--label); stroke-dasharray: 3 3; }
+.mc--column { display: grid; gap: .25rem; }
+.mc__cols { display: flex; align-items: flex-end; gap: .1875rem; height: 2.25rem; border-bottom: 1px solid var(--line-strong); }
+.mc__cols i { width: .875rem; height: max(var(--size), 3px); border-radius: .125rem .125rem 0 0; background: color-mix(in srgb, var(--sd-ink) 35%, var(--surface)); }
+.mc__cols .is-mark { background: var(--sd-ink); }
+.mc--stacked { display: grid; gap: .25rem; width: 13rem; max-width: 100%; }
+.mc--stacked .mc__track { gap: 2px; overflow: hidden; background: none; box-shadow: none; }
+.mc__key { display: flex; flex-wrap: wrap; gap: .125rem .625rem; }
+.mc__key small { display: inline-flex; align-items: center; gap: .25rem; }
+.mc__key small::before { content: ''; width: .5rem; height: .5rem; border-radius: 1px; background: var(--t); }
+.tone0 { --t: var(--src3); } .tone1 { --t: var(--src1); } .tone2 { --t: var(--src5); } .tone3 { --t: var(--src0); }
+.mc__track > i.tone0, .mc__track > i.tone1, .mc__track > i.tone2, .mc__track > i.tone3 { background: var(--t); }
+.mc--compare { display: grid; gap: .25rem; width: 13rem; max-width: 100%; }
+.mc--compare > span { display: grid; grid-template-columns: 1fr auto; gap: 0 .5rem; }
+.mc--compare i { grid-column: 1 / -1; width: var(--size); height: .25rem; border-radius: .125rem; background: color-mix(in srgb, var(--mm-ink) 40%, var(--surface)); }
+.mc--compare .is-mark i { background: var(--mm-ink); }
+.mc--compare b { font-size: .8125rem; }
+.stars { display: inline-flex; align-items: center; gap: .375rem; }
+.stars > span { position: relative; width: 5rem; height: 1rem; background: linear-gradient(90deg, var(--cri-icon) var(--size), var(--line-strong) var(--size)); -webkit-mask: var(--stars); mask: var(--stars); }
+.prog { display: grid; gap: .125rem; min-width: 5rem; --tone: var(--neu-line); }
+.prog__b { height: .5rem; border-radius: .25rem; background: var(--neu-bg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.prog__b i { display: block; width: var(--size); height: 100%; border-radius: .25rem; background: var(--tone); transition: width .4s; }
+.multi { display: grid; }
+.multi > span + span { color: var(--label); font-size: .8125rem; }
+.long { display: block; max-width: 34rem; }
+.pic { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .375rem; background: var(--pb); --pb: var(--mm-soft); --p1: var(--mm-ink); --p2: color-mix(in srgb, var(--mm-ink) 55%, var(--surface)); --p3: color-mix(in srgb, var(--mm-ink) 28%, var(--surface)); }
+.pic svg { width: 78%; height: 78%; }
+.pic--machines { --pb: var(--sd-soft); --p1: var(--sd-ink); --p2: color-mix(in srgb, var(--sd-ink) 55%, var(--surface)); --p3: color-mix(in srgb, var(--sd-ink) 28%, var(--surface)); }
+.pic--spare { --pb: var(--neu-bg); --p1: var(--neu); --p2: var(--neu-line); --p3: var(--line-strong); }
+.pic--big { flex: none; width: 3rem; height: 3rem; margin-right: -.25rem; border-radius: .625rem; }
+.pic--icon { background: var(--sd-soft); color: var(--sd-ink); }
+.pic--icon .ic { width: 1.625rem; height: 1.625rem; }
+.hf__a { display: grid; font-style: normal; }
+.hf__l .link { font-size: inherit; }
+.tone-sd .bars__b, .tone-sd button .bars__b { background: var(--sd-ink); }
+.btn--pos { background: #256f3a; border-color: #256f3a; color: #fff; }
+.btn--pos:hover:not(:disabled) { background: #1d582e; }
+
+/* Grouped rows, tree table, chart and visual filters */
+.grouprow th { height: 2.25rem; padding: 0 1rem; background: var(--bg); text-align: left; font-weight: 700; box-shadow: inset 0 -1px var(--line); }
+.grouprow th span { float: right; color: var(--label); font-weight: 400; }
+.tbl--tree td:first-child, .tbl--tree th:first-child { padding-left: calc(.5rem + var(--in, 0) * 1.5rem); }
+.tree__b { display: inline-flex; align-items: center; gap: .25rem; min-height: 2rem; padding: 0 .5rem 0 0; border: 0; background: none; text-align: left; }
+.tree__l { padding-left: 1.5rem; }
+.tree__g td { background: color-mix(in srgb, var(--bg) 60%, var(--surface)); font-weight: 600; }
+.card.alp { margin-bottom: 1rem; }
+.tbar--wrap { flex-wrap: wrap; padding-block: .375rem; }
+.fbar--v { align-items: flex-end; }
+.vfilters { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem 2rem; min-width: 0; }
+.vfilter h3 { margin-bottom: .25rem; color: var(--label); font-size: .875rem; font-weight: 400; }
+.vfilter { min-width: 0; }
+.vfilter .bars__r { grid-template-columns: 8.5rem minmax(0, 1fr) 3rem; gap: .5rem; min-height: 1.75rem; width: 100%; }
+.vfilter .bars__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vfilter .bars__b { background: var(--sd-ink); }
+.vline { position: relative; display: flex; height: 7rem; }
+.vline svg { position: absolute; inset: 0 0 1.25rem; width: 100%; height: calc(100% - 1.25rem); pointer-events: none; }
+.vline path { fill: none; stroke: var(--sd-ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.vline button { position: relative; flex: 1; min-width: 0; padding: 0; border: 0; border-radius: .375rem; background: none; }
+.vline button:hover { background: var(--hover); }
+.vline button[aria-pressed='true'] { background: var(--select); box-shadow: inset 0 0 0 1px var(--select-line); }
+.vline i { position: absolute; left: 50%; top: calc((100% - 1.25rem) * var(--yy)); translate: -50% -50%; width: .625rem; height: .625rem; border: 2px solid var(--surface); border-radius: 50%; background: var(--sd-ink); }
+.vline b { position: absolute; inset-inline: 0; bottom: 1.375rem; font-size: .75rem; }
+.vline small { position: absolute; inset-inline: 0; bottom: 0; color: var(--label); font-size: .75rem; }
+.foot--act .btn { min-width: 6rem; }

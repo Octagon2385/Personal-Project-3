@@ -22,14 +22,20 @@
     now.receipts = pastReceipts();
   };
 
-  store.find = (kind, id) => LISTS[kind].find((rec) => rec.id === String(id));
-  store.kindOf = (id) => Object.keys(LISTS).find((kind) => store.find(kind, id) || now.drafts[id]?.kind === kind);
+  // Documents that are read from another one: a delivery and an invoice from their sales order, stock from
+  // material and plant. chain.js adds them.
+  store.derived = {};
+  store.find = (kind, id) => (LISTS[kind] ? LISTS[kind].find((rec) => rec.id === String(id)) : store.derived[kind](String(id)));
+  store.kindOf = (id) => [...Object.keys(LISTS), ...Object.keys(store.derived)].find((kind) => store.find(kind, id) || now.drafts[id]?.kind === kind);
   const next = (ids) => String(Math.max(...ids.filter(Boolean).map(Number)) + 1);
   const nextPurchase = () => next([...S.purchases.map((p) => p.id), ...now.transfers.map((t) => t.id)]);
 
   // History -----------------------------------------------------------------------------------
   const note = (id, title, text, crit = 5) => { (now.history[id] = now.history[id] || []).unshift({ day: 0, title, text, crit, by: 'You', fresh: true }); };
+  store.note = note;
   const done = (message) => { sync(); FE.emit('data'); if (message) FE.ui.toast(message); };
+
+  store.done = done;
 
   // Goods receipts posted before today, one for each purchase order with deliveries.
   function pastReceipts() {
@@ -95,12 +101,15 @@
   store.createDelivery = (order) => {
     order.stage = 'Picking';
     order.delivery = next(S.orders.map((o) => o.delivery));
+    note(order.delivery, 'Outbound delivery created', `For sales order ${order.id}`);
     note(order.id, 'Outbound delivery created', `Delivery ${order.delivery} from plant ${order.plant}`);
     done(`Outbound delivery ${order.delivery} created`);
   };
   store.postGoodsIssue = (order) => {
     order.items.forEach((item) => { S.stock[item.material][order.plant][0] -= item.qty; });
     order.stage = 'Shipped';
+    order.issued = 0;
+    note(order.delivery, 'Goods issue posted', 'Movement type 601. The stock is reduced.', 3);
     note(order.id, 'Goods issue posted', 'Movement type 601. The stock is reduced.', 3);
     done(`Goods issue posted for delivery ${order.delivery}`);
   };
@@ -108,6 +117,7 @@
     order.stage = 'Billed';
     order.invoice = next(S.orders.map((o) => o.invoice));
     order.billed = 0;
+    note(order.invoice, 'Billing document created', `For delivery ${order.delivery}`);
     note(order.id, 'Billing document created', `Invoice ${order.invoice} over ${fmt.money(order.net)}`);
     done(`Billing document ${order.invoice} created`);
   };
@@ -270,6 +280,7 @@
     return steps;
   };
 
+  store.pastOf = {};
   store.history = (kind, rec) => {
     const past = [];
     const add = (day, title, text, by) => { if (day <= 0) past.push({ day, title, text, by, crit: 0 }); };
@@ -285,7 +296,9 @@
       add(rec.date, 'Invoice received', `For purchase order ${rec.purchase}`, S.supplier(S.purchase(rec.purchase).supplier).name);
       if (!S.match(rec.id).ok) add(rec.date, 'Three-way match failed', 'The invoice differs from the order or the goods receipt', 'Invoice verification');
     }
-    return [...(now.history[rec.id] || []), ...past.sort((a, b) => b.day - a.day)];
+    const own = store.pastOf[kind]; if (own) own(rec, add);
+    const key = { delivery: rec.delivery, invoice: rec.invoice }[kind] || rec.id;
+    return [...(now.history[key] || []), ...past.reverse().sort((a, b) => b.day - a.day)];
   };
 
   // Drafts -----------------------------------------------------------------------------------------------

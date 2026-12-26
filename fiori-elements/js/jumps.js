@@ -4,7 +4,7 @@
   const FE = window.FE;
   const S = window.SUPPLY;
   const { ui, store } = FE;
-  const DOC = { sales: S.story.order, purchases: S.story.purchase, invoices: '5105600924' };
+  const DOC = { sales: S.story.order, purchases: S.story.purchase, invoices: '5105600924', deliveries: '80002074', billing: '90001484', stock: 'GR-064/1010', requisitions: '10004419' };
   const APPROVAL = '4500017712'; const PARTLY = '4500017695';
   const press = (selector) => () => { const el = visible(selector); if (el) { el.scrollIntoView({ block: 'center' }); FE.xray.press(el); } };
   const materialLink = '#mid [data-quick="material"]';
@@ -15,6 +15,8 @@
     actCheck: { at: '[data-fk="menu"], [data-x="ext:actCheck"]', then: () => FE.ext.on('actMenu') && press('[data-fk="menu"]')() },
     massEdit: { before: () => FE.act.massEdit(S.orders.filter((o) => S.stages.indexOf(o.stage) < 2).slice(0, 4).map((o) => o.id)) },
     viewBoard: { tab: 'Board' }, viewMap: { tab: 'Map' }, viewCalendar: { tab: 'Calendar' }, viewSpend: { tab: 'Spend' },
+    viewTracking: { tab: 'Tracking' }, viewMoney: { tab: 'Money' }, viewPayRun: { tab: 'PayRun' }, viewMatrix: { tab: 'Matrix' }, viewNeeds: { tab: 'Needs' },
+    guardIssue: { at: '[data-fk="o:postGoodsIssue"]' }, secRoute: { open: '80002073' },
     texts: { state: { search: 'no such order' } },
     globalDesk: {}, viewState: { open: 'sales', at: '[data-x="ext:toolbarDays"]' }, rowNav: { open: 'purchases', at: 'tr[data-id="4500017690"]' },
     hfApproval: { open: APPROVAL }, colReceived: { open: PARTLY },
@@ -26,7 +28,7 @@
     navTargets: { before: press(materialLink) }, navContext: { before: press(materialLink) },
     share: { at: '[data-fk="o:share"]' }, fcl: { at: '#sep' }, desk: { open: 'desk' }, adaptUi: { before: () => FE.adapt.start(), at: '.ad' },
   };
-  const visible = (selector) => [...document.querySelectorAll(selector)].find((el) => el.offsetParent !== null && !el.closest('[hidden], .panel'));
+  const visible = (selector) => [...document.querySelectorAll(selector)].find((el) => el.offsetParent !== null && !el.closest('[hidden], .panel, .is-over'));
 
   const point = (el) => {
     el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.6 ? 'start' : 'center', behavior: FE.reduced() ? 'auto' : 'smooth' });

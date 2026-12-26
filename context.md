@@ -2,7 +2,7 @@
 
 ## Goal
 
-A portfolio piece with design mockups for SAP SD and MM, reached from one main page: a Fiori elements site with as many extensions as possible, and a freestyle UI5 site. The full design is in `docs/design.md`.
+A portfolio piece with design mockups for SAP SD and MM, reached from one main page: a Fiori elements site with as many extensions and annotations as possible, to learn what such an app can do, and a freestyle UI5 site. The full design is in `docs/design.md`.
 
 ## Stack
 

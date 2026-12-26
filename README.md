@@ -9,7 +9,7 @@ These are design mockups in plain HTML, CSS and JavaScript. They are not real UI
 | Page | What it shows |
 |---|---|
 | `index.html` | The main page: follow the order through the pipes, then choose a site |
-| `fiori-elements/index.html` | Order to Delivery: sales, purchasing, stock and invoice apps, 46 extensions you can switch on and off, and an X-ray mode |
+| `fiori-elements/index.html` | Order to Delivery: seven apps from sales order to payment, 73 extensions you can switch on and off, 67 annotations explained in place, and an X-ray mode |
 | `freestyle/index.html` | Supply Live: a 3D supply map and warehouse where you solve the shortage by hand |
 
 ## The puzzle

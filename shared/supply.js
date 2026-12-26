@@ -47,6 +47,18 @@
     ['10100008', 'Hask Office Supply', 'Tarn', 34, 52, 80000, '30 days net', 'Greta Hask'],
   ]);
 
+  // How to reach a customer, and what the driver has to know. Addresses and numbers are invented.
+  const reach = Object.fromEntries(table(['id', 'street', 'phone', 'mail', 'dock'], [
+    ['10100001', 'Harbour Parade 4', '+00 555 0101', 'purchasing@larkspur.example', 'Central store, gate 3. Deliveries from 7:00 to 14:00 only. The machines go to 21 hotels from here, so keep the pallets in the order of the packing list.'],
+    ['10100002', 'Via dei Forni 12', '+00 555 0102', 'lucia@tramonto.example', 'Narrow street, no trucks above 7.5 tonnes. Ring the bell at the side door.'],
+    ['10100003', 'Millrace Road 88', '+00 555 0103', 'stores@northgate.example', 'Bakery yard. Please come after 10:00, when the bread vans have left.'],
+    ['10100004', 'Quill Market 3', '+00 555 0104', 'orders@ferrant.example', 'Unloading bay behind the market hall. A forklift is on site.'],
+    ['10100005', 'Faculty Square 1', '+00 555 0105', 'facilities@ostrey.example', 'Report to the porter first. The lift carries 400 kg.'],
+    ['10100006', 'Quayside 27', '+00 555 0106', 'wren@blueheron.example', 'Deliver to the roastery, not to the bars.'],
+    ['10100007', 'Station Approach 2', '+00 555 0107', 'supply@saltmarsh.example', 'Goods yard, platform 9. A security pass is needed, so call one hour ahead.'],
+    ['10100008', 'Tannery Lane 15', '+00 555 0108', 'greta@hask.example', 'Ground floor warehouse. Everything goes on the left-hand racks.'],
+  ]).map((entry) => [entry.id, entry]));
+
   // rating is the share of purchase orders delivered on time in the last year, in percent.
   const suppliers = table(['id', 'name', 'city', 'x', 'y', 'supplies', 'rating'], [
     ['20300001', 'Kessel Mahlwerke', 'Kesselbrunn', 8, 40, 'Grinders', 81],
@@ -116,6 +128,9 @@
     ['1000483', '10100006', '1030', -3, 14, 'Open', 'BH 0108', lines('BK-012 12, MP-020 24, CL-005 20'), false],
     ['1000484', '10100003', '1010', 0, 15, 'Open', 'NB-2266', lines('WF-010 80, SP-GSK 30'), false],
   ]);
+
+  // Pieces already taken from the shelf for deliveries that are being picked, by order item.
+  const picks = { 1000474: { 10: 3, 20: 1 }, 1000477: { 10: 6 } };
 
   const find = (list) => (id) => list.find((entry) => entry.id === String(id));
   const plant = find(plants);
@@ -349,7 +364,7 @@
   }
 
   const SUPPLY = {
-    name: 'Corvane Coffee Machines', now, plants, materials, customers, suppliers, stock, stages, orders,
+    name: 'Corvane Coffee Machines', now, plants, materials, customers, suppliers, reach, stock, stages, orders, picks,
     purchases, requisitions, bills, sources, story, APPROVAL, LATE_FEE, RECEIVE, PACK, TRANSIT,
     plant, material, customer, supplier, order, purchase, bill: find(bills),
     onHand, reorderPoint, promised, availability, credit, match, plan, issues, flow,

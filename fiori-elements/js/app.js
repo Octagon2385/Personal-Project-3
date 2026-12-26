@@ -9,7 +9,7 @@
   const $ = (id) => document.getElementById(id);
   const app = (FE.app = { route: { page: 'home', app: null, id: null }, wide: false, isFull: false });
   const TWO_COLUMNS = 1120;
-  const APPS = { order: 'sales', purchase: 'purchases', bill: 'invoices' };
+  const APPS = { order: 'sales', delivery: 'deliveries', invoice: 'billing', purchase: 'purchases', bill: 'invoices', requisition: 'requisitions', stock: 'stock' };
 
   // Theme and density -----------------------------------------------------------------------------------
   const saved = (key, fallback) => { try { return localStorage.getItem(`corvane-fe-${key}`) || fallback; } catch (e) { return fallback; } };
@@ -25,7 +25,6 @@
   const read = () => {
     const { path } = parse(); const kind = store.kindOf(path);
     if (APPS[kind]) return { page: 'object', app: APPS[kind], id: path };
-    if (kind === 'requisition') return { page: 'list', app: 'requisitions', id: null, only: path };
     if (FE.defs[path]) return { page: 'list', app: path, id: null };
     if (path === 'desk' && ext.on('desk')) return { page: 'desk', app: null, id: null };
     return { page: 'home', app: null, id: null, missing: path && path !== 'home' && path !== 'desk' ? path : null };
@@ -46,7 +45,6 @@
     if (before.id && before.id !== route.id && store.draft(before.id) && !store.changed(before.id)) { app.route = route; store.discard(before.id); }
     app.route = route; FE.home.missing = route.missing;
     if (route.app === 'sales' && page === 'list' && query.get('days') && ext.on('viewState')) FE.list.state('sales').days = true;
-    if (route.only) FE.list.set('requisitions', { search: route.only });
     if (page !== 'object') FE.adapt.stop();
     app.wide = page === 'object' && ext.on('fcl') && $('stage').clientWidth >= TWO_COLUMNS;
     const two = app.wide && !app.isFull;
@@ -65,7 +63,7 @@
   const land = (before, two) => {
     if (two && $('begin').contains(document.activeElement)) return;
     const { page } = app.route; const host = $({ home: 'home', list: 'begin', object: 'mid', desk: 'desk' }[page]);
-    const row = page === 'list' && before.id && host.querySelector(`tr[data-id="${before.id}"]`);
+    const row = page === 'list' && before.id && host.querySelector(`tr[data-id="${CSS.escape(before.id)}"]`);
     if (row) { row.tabIndex = 0; row.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' }); } else { if (page !== 'object') host.scrollTop = 0; host.querySelector('h1').focus({ preventScroll: true }); }
   };
   const draw = () => {
@@ -105,13 +103,13 @@
   const entry = (key) => ({ icon: FE.defs[key].icon, label: FE.defs[key].title, run: () => app.go(key) });
 
   const search = () => {
-    const places = ['sales', 'purchases', 'invoices', 'requisitions'];
+    const places = ['sales', 'deliveries', 'billing', 'purchases', 'invoices', 'requisitions']; const idOf = (key, rec) => (FE.defs[key].id ? FE.defs[key].id(rec) : rec.id);
     const list = h('ul', { class: 'found', 'aria-label': 'Results' }); const say = h('p', { class: 'dim', role: 'status' });
     const find = () => {
       const words = input.value.trim().toLowerCase(); let hits = [];
       if (words) hits = places.flatMap((key) => FE.defs[key].rows().filter((rec) => FE.defs[key].search(rec).toLowerCase().includes(words)).map((rec) => ({ key, rec })));
       say.textContent = words ? (hits.length ? FE.plural(hits.length, 'document') : 'Nothing found. Try a number, a customer or a material.') : 'Type a document number, a customer, a supplier or a material.';
-      list.replaceChildren(...hits.slice(0, 12).map(({ key, rec }) => h('li', {}, h('button', { type: 'button', class: 'found__b', onclick: () => { dialog.close(); app.go(rec.id); } }, icon(FE.defs[key].icon), h('span', {}, h('b', {}, `${FE.defs[key].one} ${rec.id}`), h('small', {}, key === 'sales' ? S.customer(rec.customer).name : key === 'requisitions' ? S.material(rec.material).name : S.supplier(rec.supplier || S.purchase(rec.purchase).supplier).name))))));
+      list.replaceChildren(...hits.slice(0, 12).map(({ key, rec }) => h('li', {}, h('button', { type: 'button', class: 'found__b', onclick: () => { dialog.close(); app.go(idOf(key, rec)); } }, icon(FE.defs[key].icon), h('span', {}, h('b', {}, `${FE.defs[key].one} ${idOf(key, rec)}`), h('small', {}, FE.defs[key].object.sub(rec)))))));
     };
     const input = h('input', { class: 'fld__in', type: 'search', 'aria-label': 'Search documents', 'data-autofocus': true, oninput: find, onkeydown: (e) => { if (e.key === 'Enter') list.querySelector('button')?.click(); if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('button')?.focus(); } } });
     ui.arrows(list, '.found__b'); find();

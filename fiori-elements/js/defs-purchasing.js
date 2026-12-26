@@ -1,4 +1,4 @@
-// Purchasing: Manage Purchase Orders, Supplier Invoices, Purchase Requisitions, Stock by Plant.
+// Purchasing: Manage Purchase Orders and Supplier Invoices.
 (() => {
   'use strict';
   const FE = window.FE;
@@ -8,6 +8,7 @@
   const D = FE.draw;
 
   // Purchase orders ------------------------------------------------------------------------------------
+  const received = (p) => [p.received.reduce((a, b) => a + b, 0), p.items.reduce((sum, i) => sum + i.qty, 0)];
   const purchaseFields = {
     PurchaseOrder: field('Purchase order', (p) => p.id, { key: true }),
     Supplier: ref('Supplier', (p) => p.supplier, 'supplier', { help: true }),
@@ -18,6 +19,8 @@
     ConfirmedDeliveryDate: date('Confirmed delivery', (p) => p.confirmed, { crit: (p) => (store.lateDays(p) > 1 && store.canReceive(p) ? 1 : 0) }),
     TotalNetAmount: money('Net value', (p) => p.net, { calc: true }),
     OpenQuantity: qty('Open quantity', (p) => (p.status === 'Rejected' ? 0 : store.openQty(p)), { calc: true }),
+    ReceivedShare: FE.def.micro('Received', 'Harvey', (p) => received(p)[0] / received(p)[1], (p) => { const [done, all] = received(p); return { value: done, target: all, text: done >= all ? 'All' : done ? `${fmt.num(done)} of ${fmt.num(all)}` : 'None yet', crit: done >= all ? 3 : done ? 2 : 0 }; }, { calc: true, format: (v) => `${Math.round(v * 100)}%`, measures: ['GoodsReceiptQuantity', 'OrderQuantity'] }),
+    SupplierRating: FE.def.rating('On-time rating', (p) => S.supplier(p.supplier).rating / 20, { calc: true }),
     ForSalesOrder: ref('For sales order', (p) => p.forOrder || null, 'order', { calc: true, format: (v) => v || 'None' }),
   };
   const purchaseItems = (p) => p.items.map((item, i) => ({ ...item, received: p.received[i], plant: p.plant }));
@@ -36,11 +39,12 @@
     filters: ['Supplier', 'PurchasingProcessingStatus', 'ConfirmedDeliveryDate'], moreFilters: ['Plant', 'ScheduleLineDeliveryDate'],
     columns: [
       { p: 'PurchaseOrder', imp: 'High', w: 8 }, { p: 'Supplier', imp: 'High', w: 12 }, { p: 'PurchasingProcessingStatus', imp: 'High', w: 10 }, { p: 'ScheduleLineDeliveryDate', imp: 'Medium', w: 9, label: 'Requested' },
-      { p: 'ConfirmedDeliveryDate', imp: 'High', w: 9, label: 'Confirmed' }, { p: 'OpenQuantity', imp: 'Medium', w: 7 }, { p: 'TotalNetAmount', imp: 'Medium', w: 7 }, { p: 'Plant', imp: 'Low', w: 8 }, { p: 'PurchaseOrderDate', imp: 'Low', w: 8 },
+      { p: 'ConfirmedDeliveryDate', imp: 'High', w: 9, label: 'Confirmed' }, { p: 'ReceivedShare', imp: 'Medium', w: 8 }, { p: 'OpenQuantity', imp: 'Low', w: 7, on: false }, { p: 'TotalNetAmount', imp: 'Medium', w: 7 }, { p: 'Plant', imp: 'Low', w: 8 }, { p: 'PurchaseOrderDate', imp: 'Low', w: 8 },
     ],
     rowCrit: (p) => (p.status === 'Awaiting approval' || (store.canReceive(p) && store.lateDays(p) > 1) ? 2 : p.status === 'Rejected' ? 1 : 0), critField: 'PurchasingProcessingStatus',
     sort: { p: 'PurchaseOrder', desc: true },
-    tabs: [{ key: 'All', label: 'All' }, { key: 'ToReceive', label: 'To receive', test: store.canReceive, where: ['PurchasingProcessingStatus', 'Sent, Confirmed, Partly received'] }, { key: 'Approval', label: 'To approve', test: (p) => p.status === 'Awaiting approval', where: ['PurchasingProcessingStatus', 'Awaiting approval'] }],
+    tabs: [{ key: 'All', label: 'All' }, { key: 'ToReceive', label: 'To receive', test: store.canReceive, where: ['PurchasingProcessingStatus', 'Sent, Confirmed, Partly received'] }, { key: 'Approval', label: 'To approve', test: (p) => p.status === 'Awaiting approval', where: ['PurchasingProcessingStatus', 'Awaiting approval'] },
+      { key: 'BySupplier', label: 'By supplier', group: 'Supplier', total: 'TotalNetAmount' }],
     variants: [{ id: 'grinders', name: 'Grinders from Kessel', state: { filters: { Supplier: ['20300001'] } } }],
     actions: [
       { id: 'approve', label: 'Approve', enabled: (ids) => ids.length === 1 && store.find('purchase', ids[0]).status === 'Awaiting approval', run: (ids) => act.approve(store.find('purchase', ids[0])) },
@@ -64,7 +68,8 @@
         { id: 'TotalNetAmount', label: 'Net value', term: 'DataPoint', p: 'TotalNetAmount', big: true },
         { id: 'Approval', label: 'Approval', ext: 'hfApproval', draw: (p, editing) => D.approval(p, editing) },
         { id: 'Dates', label: 'Delivery', term: 'FieldGroup', fields: [['Requested', 'ScheduleLineDeliveryDate'], ['Confirmed', 'ConfirmedDeliveryDate']] },
-        { id: 'OpenQuantity', label: 'Received', term: 'DataPoint', progress: (p) => [p.received.reduce((a, b) => a + b, 0), p.items.reduce((sum, i) => sum + i.qty, 0)] },
+        { id: 'OpenQuantity', label: 'Received', term: 'DataPoint', progress: received, to: 'GoodsReceipts' },
+        { id: 'SupplierRating', label: 'Supplier on time', term: 'DataPoint', p: 'SupplierRating' },
       ],
       messages: (p) => {
         const late = store.lateDays(p);
@@ -77,7 +82,7 @@
       sections: [
         { id: 'General', label: 'General information', forms: [
           { id: 'Order', label: 'Order', fields: ['Supplier', 'Plant', 'PurchaseOrderDate', 'PurchasingProcessingStatus'] },
-          { id: 'DeliveryDates', label: 'Delivery', fields: ['ScheduleLineDeliveryDate', 'ConfirmedDeliveryDate', 'ForSalesOrder'] },
+          { id: 'DeliveryDates', label: 'Delivery', fields: ['ScheduleLineDeliveryDate', 'ConfirmedDeliveryDate', 'ForSalesOrder'], action: { ext: 'opChase', label: 'Ask for an earlier date', shown: (p) => store.canReceive(p) && store.lateDays(p) > 1, run: (p) => act.chase(p) } },
         ] },
         { id: 'Items', label: 'Items', table: {
           entity: 'PurchaseOrderItem', nav: '_PurchaseOrderItem', rows: purchaseItems,
@@ -128,6 +133,7 @@
     rowCrit: (b) => (store.undecided(b) ? 2 : 0), critField: 'SupplierInvoiceStatus',
     sort: { p: 'SupplierInvoice', desc: true },
     tabs: [{ key: 'All', label: 'All' }, { key: 'Decide', label: 'To decide', test: store.undecided, where: ['SupplierInvoiceStatus', 'Needs a decision'] }], variants: [],
+    views: [{ ext: 'viewPayRun', key: 'PayRun', label: 'Payment run', draw: (rows) => D.moneyOut(rows) }],
     message: () => { const list = S.bills.filter(store.undecided); return list.length ? { crit: 2, text: `${FE.plural(list.length, 'supplier')} billed ${fmt.money(list.reduce((sum, b) => sum + over(b), 0))} too much. Decide before the next payment run.`, label: 'Show them', set: { tab: 'Decide' } } : null; },
     actions: [
       { id: 'accept', label: 'Accept', enabled: (ids) => ids.length === 1 && store.undecided(store.find('bill', ids[0])), run: (ids) => act.accept(store.find('bill', ids[0])) },
@@ -136,13 +142,13 @@
     object: {
       title: (b) => `Supplier invoice ${b.id}`, sub: (b) => S.supplier(po(b).supplier).name, canEdit: () => false,
       actions: [
-        { id: 'block', label: 'Block for payment', emph: true, shown: store.undecided, run: (b) => act.block(b) },
-        { id: 'accept', label: 'Accept', shown: (b) => store.undecided(b) || store.decision(b)?.what === 'block', run: (b) => act.accept(b) },
+        { id: 'block', label: 'Block for payment', footer: true, crit: 1, shown: store.undecided, run: (b) => act.block(b) },
+        { id: 'accept', label: 'Accept', footer: true, crit: 3, shown: (b) => store.undecided(b) || store.decision(b)?.what === 'block', run: (b) => act.accept(b) },
       ],
       headerFacets: [
         { id: 'SupplierInvoiceStatus', label: 'Status', term: 'DataPoint', p: 'SupplierInvoiceStatus' },
         { id: 'InvoiceGrossAmount', label: 'Invoice amount', term: 'DataPoint', p: 'InvoiceGrossAmount', big: true },
-        { id: 'DifferenceAmount', label: 'Difference', term: 'DataPoint', p: 'DifferenceAmount', big: true },
+        { id: 'DifferenceAmount', label: 'Difference', term: 'DataPoint', p: 'DifferenceAmount', big: true, to: 'ThreeWayMatch' },
         { id: 'Payment', label: 'Payment', term: 'FieldGroup', fields: [['Due on', 'NetDueDate'], ['Block', 'PaymentBlockingReason']] },
       ],
       messages: (b) => {
@@ -160,46 +166,10 @@
         { id: 'Items', label: 'Items', table: { entity: 'SuplrInvcItemPurOrdRef', nav: '_SupplierInvoiceItemPurOrdRef', rows: (b) => S.match(b.id).rows.map((r, i) => ({ ...r, item: (i + 1) * 10, plant: po(b).plant })),
           fields: { SupplierInvoiceItem: field('Item', (r) => r.item), Material: ref('Material', (r) => r.material, 'material'), QuantityInPurchaseOrderUnit: qty('Billed quantity', (r) => r.billed), InvoicePriceAmount: money('Billed price', (r) => r.billPrice), SupplierInvoiceItemAmount: money('Amount', (r) => r.billed * r.billPrice) },
           columns: [{ p: 'SupplierInvoiceItem', w: 5 }, { p: 'Material', w: 13 }, { p: 'QuantityInPurchaseOrderUnit', w: 8 }, { p: 'InvoicePriceAmount', w: 8 }, { p: 'SupplierInvoiceItemAmount', w: 8 }] } },
+        { id: 'Posting', label: 'What it posts', ext: 'secPosting', draw: (b) => D.posting(b) },
+        FE.def.attachments((b) => b.id),
         { id: 'History', label: 'History', ext: 'secHistory', draw: (b) => FE.op.history('bill', b) },
       ],
     },
-  };
-
-  // Purchase requisitions ------------------------------------------------------------------------------------
-  FE.defs.requisitions = {
-    key: 'requisitions', kind: 'requisition', area: 'MM', icon: 'request', title: 'Purchase Requisitions', one: 'Purchase requisition', many: 'Purchase requisitions', entity: 'PurchaseRequisitionItem', base: 'I_PurchaseRequisitionTP', service: 'PurchaseService', list: 'PurchaseRequisitionList',
-    rows: () => S.requisitions,
-    fields: {
-      PurchaseRequisition: field('Purchase requisition', (r) => r.id, { key: true }), Material: ref('Material', (r) => r.material, 'material', { help: true }), Plant: ref('Plant', (r) => r.plant, 'plant', { fixed: true }),
-      RequestedQuantity: qty('Quantity', (r) => r.qty), DeliveryDate: date('Needed on', (r) => r.needed), PurchaseRequisitionItemText: field('Reason', (r) => r.reason), RequisitionerName: field('Requested by', (r) => r.requester),
-      ProcessingStatus: status('Status', (r) => store.requisitionState(r), { fixed: true, options: ['Open', 'Closed'] }), FollowOnDocument: field('Followed by', (r) => store.requisitionState(r).info),
-    },
-    search: (r) => [r.id, S.material(r.material).name, r.reason, r.requester].join(' '),
-    filters: ['Material', 'Plant', 'ProcessingStatus'],
-    columns: [{ p: 'PurchaseRequisition', imp: 'High', w: 9 }, { p: 'Material', imp: 'High', w: 11 }, { p: 'RequestedQuantity', imp: 'High', w: 6 }, { p: 'ProcessingStatus', imp: 'High', w: 7 }, { p: 'DeliveryDate', imp: 'Medium', w: 7 }, { p: 'PurchaseRequisitionItemText', imp: 'Medium', w: 13 }, { p: 'FollowOnDocument', imp: 'Medium', w: 12 }, { p: 'Plant', imp: 'Low', w: 8 }, { p: 'RequisitionerName', imp: 'Low', w: 8 }],
-    sort: { p: 'DeliveryDate', desc: false }, tabs: [{ key: 'All', label: 'All' }, { key: 'Open', label: 'Open', test: (r) => store.requisitionState(r).text === 'Open', where: ['ProcessingStatus', 'Open'] }], variants: [],
-    actions: [{ id: 'createPurchaseOrder', label: 'Create purchase order', enabled: (ids) => ids.length === 1 && store.requisitionState(store.find('requisition', ids[0])).text === 'Open', run: (ids) => act.convert(store.find('requisition', ids[0])) }],
-    inline: { label: 'Create purchase order', shown: (r) => store.requisitionState(r).text === 'Open', run: (r) => act.convert(r) },
-  };
-
-  // Stock --------------------------------------------------------------------------------------------------------
-  const promised = (r) => S.promised(r.material, r.plant) + store.reserved(r.material, r.plant);
-  const situation = (r) => (r.onHand < promised(r) ? { text: 'Short', crit: 1 } : r.onHand < r.reorder ? { text: 'Below reorder point', crit: 2 } : { text: 'Enough', crit: 3 });
-  FE.defs.stock = {
-    key: 'stock', area: 'MM', icon: 'stock', title: 'Stock by Plant', one: 'Material in a plant', many: 'Materials by plant', entity: 'MaterialStock', base: 'I_MaterialStock_2', service: 'StockService', list: 'MaterialStockList',
-    rows: () => S.materials.flatMap((m) => S.plants.map((p) => ({ id: `${m.id}/${p.id}`, material: m.id, plant: p.id, onHand: S.onHand(m.id, p.id), reorder: S.reorderPoint(m.id, p.id) }))),
-    fields: {
-      Material: ref('Material', (r) => r.material, 'material', { help: true }), Plant: ref('Plant', (r) => r.plant, 'plant', { fixed: true }), MaterialGroup: field('Material group', (r) => S.material(r.material).group, { fixed: true, options: [...new Set(S.materials.map((m) => m.group))] }),
-      MatlWrhsStkQtyInMatlBaseUnit: qty('On hand', (r) => r.onHand), PromisedQuantity: qty('Promised', promised, { calc: true }), FreeQuantity: qty('Free', (r) => r.onHand - promised(r), { calc: true, crit: (r) => (r.onHand < promised(r) ? 1 : 0) }),
-      OnOrderQuantity: qty('On the way', (r) => store.incoming(r.material, r.plant), { calc: true }), ReorderThresholdQuantity: qty('Reorder point', (r) => r.reorder), StockStatus: status('Situation', situation, { calc: true, fixed: true, options: ['Short', 'Below reorder point', 'Enough'] }),
-    },
-    search: (r) => [r.material, S.material(r.material).name, S.plant(r.plant).name].join(' '),
-    filters: ['Material', 'Plant', 'StockStatus'], moreFilters: ['MaterialGroup'],
-    columns: [
-      { p: 'Material', imp: 'High', w: 12 }, { p: 'Plant', imp: 'High', w: 8 }, { ext: 'colStock', id: 'StockBar', label: 'Stock position', imp: 'High', w: 13, draw: (r) => D.stock({ onHand: r.onHand, promised: promised(r), incoming: store.incoming(r.material, r.plant), reorder: r.reorder }) },
-      { p: 'StockStatus', imp: 'High', w: 10 }, { p: 'MatlWrhsStkQtyInMatlBaseUnit', imp: 'Medium', w: 6 }, { p: 'FreeQuantity', imp: 'Medium', w: 6 }, { p: 'OnOrderQuantity', imp: 'Low', w: 6 }, { p: 'ReorderThresholdQuantity', imp: 'Low', w: 7 }, { p: 'MaterialGroup', imp: 'Low', w: 8 },
-    ],
-    rowCrit: (r) => ({ 1: 1, 2: 2 }[situation(r).crit] || 0), critField: 'StockStatus',
-    sort: { p: 'Material', desc: false }, tabs: [{ key: 'All', label: 'All' }, { key: 'Low', label: 'Needs attention', test: (r) => situation(r).crit < 3, where: ['StockStatus', 'Short, Below reorder point'] }], variants: [], actions: [],
   };
 })();

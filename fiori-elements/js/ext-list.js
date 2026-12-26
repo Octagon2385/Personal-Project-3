@@ -240,8 +240,8 @@ openShortageDesk() {
     docs: [c.actions, c.api('sap.fe.core.controllerextensions.Routing')],
   });
   add('msgStrip', {
-    app: 'invoices', kind: 'controller', name: 'Message above the table', point: 'extensionAPI.setCustomMessage', affects: 'Supplier invoices, list',
-    text: 'Says how much was billed too much in total, with a link that filters the list to those invoices.',
+    app: 'invoices', kind: 'controller', name: 'Message above the table', point: 'extensionAPI.setCustomMessage', affects: 'Supplier invoices and billing documents, list',
+    text: 'Says how much was billed too much in total, with a link that filters the list to those invoices. The billing documents have one about overdue money.',
     files: [c.hookup('ListReport', 'SupplierInvoiceList'), c.ext('ListReport', 'SupplierInvoiceList', { overrides: `
 onAfterRendering: function (this: SupplierInvoiceList) {
     const total = this.getView().getModel("match")?.getProperty("/over");

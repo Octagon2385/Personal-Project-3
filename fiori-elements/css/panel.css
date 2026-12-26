@@ -158,3 +158,9 @@
 @media (max-width: 1199px) { .panel { grid-area: 3 / 1; justify-self: end; max-width: 100%; height: 100%; } }
 @media (max-width: 599px) { .panel { align-self: end; width: 100%; height: 66%; border-radius: 1rem 1rem 0 0; box-shadow: 0 -8px 40px rgba(18, 38, 63, .35); } }
 @media (pointer: coarse) { .ctab, .chip, .xback, .xpart, .livebox .check { min-height: 2.75rem; } }
+
+/* Annotations */
+.term { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem; box-shadow: inset 0 -1px var(--line); }
+.term .cat__t b { overflow-wrap: anywhere; }
+.termlist { display: flex; flex-wrap: wrap; gap: .25rem .375rem; }
+.termlist li { padding: .0625rem .375rem; border-radius: .25rem; background: var(--neu-bg); font-size: .8125rem; overflow-wrap: anywhere; }

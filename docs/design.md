@@ -42,12 +42,21 @@ It follows My Home in SAP S/4HANA, so that people who know SAP find their way at
 - X-ray marks what comes with SAP and what needs own code. Custom are the tiles for the shortage desk and the stock, and the card with the next two weeks.
 - What the X-ray panel says about SAP has a source, linked in the panel. In SAP, My Home and the pages with tiles are separate; the panel says that the demo shows both at once.
 
+## Apps of the Fiori elements site
+
+The site teaches what a Fiori elements app can do, so no app may look like plain standard.
+
+- Every list and every document page has extensions of its own, and each app shows something the others don't: the loading board for deliveries, chart and visual filters for billing documents, a tree and a heat map for stock, order-by dates for requisitions.
+- Whatever an annotation can draw is drawn from an annotation. Own code is for the rest.
+- Every generated part shows its CDS and XML in X-ray. The Annotations tab lists each term with one place where its code really contains it, and names the terms that aren't used.
+- An annotation or extension point is only shown if SAP's documentation for OData V4 describes it.
+
 ## Parts
 
 | Part | Files | Done when |
 |---|---|---|
 | Shared data | `shared/`, `tests/` | `node --test` passes |
 | Main page | `index.html`, `main/` | Both doors work, and the order's journey plays, can be controlled, and has a still version |
-| Fiori elements: Order to Delivery | `fiori-elements/` | Sales and purchasing apps, 30 or more switchable extensions, catalogue, X-ray mode, and the shortage can be solved |
+| Fiori elements: Order to Delivery | `fiori-elements/` | Seven apps with lists and document pages, each with its own extensions, catalogues of extensions and annotations, X-ray mode, and the shortage can be solved |
 | Freestyle: Supply Live | `freestyle/` | 3D warehouse and supply map, and the shortage can be solved by hand with the date and cost updating live |
 | Integration | all | Checked together in a browser, then published |

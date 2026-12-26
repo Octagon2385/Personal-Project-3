@@ -235,7 +235,7 @@ private async createMaterialDocument() {
     docs: [c.sections],
   });
   add('secHistory', {
-    name: 'History section', point: 'content.body.sections', affects: 'Sales orders, purchase orders, invoices',
+    name: 'History section', point: 'content.body.sections', affects: 'Every document page',
     text: 'What happened to this document. Whatever you do in the app is added to it.',
     files: [c.manifest(SO, { content: { body: { sections: { History: { title: 'History', template: F('History') } } } } }),
       c.xml('History', `

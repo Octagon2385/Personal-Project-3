@@ -45,6 +45,8 @@ th.xr, a.xr, button.xr { outline-offset: -2px; }
 .xr--sub > .xtag { opacity: 0; pointer-events: none; }
 .xr--sub:is(.is-pointed, .is-selected, .is-hint) > .xtag, .xr--sub > .xtag:focus-visible { opacity: 1; z-index: 9; }
 th.xr > .xtag { top: -.125rem; }
+/* At the right edge the label opens to the left, so it doesn't widen the page. */
+:is(.foot--act .xr, .num.xr, .num .xr) > .xtag { left: auto; right: .25rem; }
 
 /* Room for the numbers */
 [data-xray='on'] :is(.fbar, .hfs, .hbox, .outline) { margin: .875rem calc(var(--px) - .5rem); padding: .75rem .5rem; }
@@ -101,3 +103,4 @@ th.xr > .xtag { top: -.125rem; }
 [data-xray='on'] .pt--op + .strip { margin-top: 1rem; }
 [data-xray='on'] .anchors { margin-top: 1rem; }
 [data-xray='on'] .tbl--main .colhead { padding-top: 1rem; }
+[data-xray='on'] .col { overflow-x: hidden; }

@@ -80,6 +80,10 @@
     invoice: '<path d="M5 3.500h10v13l-2-1.300-1.500 1.300-1.500-1.300-1.500 1.300L7 15.200l-2 1.300zM7.500 7h5M7.500 10h5"/>',
     order: '<rect x="4.500" y="4.500" width="11" height="12" rx="1.500"/><path d="M7.500 4.500V3h5v1.500M7.500 8.500h5M7.500 11.500h3"/>',
     request: '<path d="M4 4h12v9H9l-3.500 3v-3H4zM10 6.200v4.500M7.700 8.500h4.600"/>',
+    chart: '<path d="M3.500 16.500h13M6 16V9.500M10 16V4M14 16v-9"/>',
+    split: '<path d="M4 9V6M8 9V3.500M12 9V5M16 9V7"/><path d="M3.500 12h13M3.500 15.500h13"/>',
+    link: '<path d="M8.500 11.500a3 3 0 0 0 4.300 0l2.500-2.500A3 3 0 0 0 11 4.700l-1 1M11.500 8.500a3 3 0 0 0-4.300 0L4.700 11A3 3 0 0 0 9 15.300l1-1"/>',
+    bold: '<path d="M6.500 4.500h4a2.700 2.700 0 0 1 0 5.500h-4zM6.500 10h4.800a2.800 2.800 0 0 1 0 5.600H6.500z"/>', italic: '<path d="M9 4.500h5M6 15.500h5M12 4.500l-3.500 11"/>', bullets: '<path d="M8 5.500h8M8 10h8M8 14.500h8M4.500 5.500v.1M4.500 10v.1M4.500 14.500v.1"/>',
     stock: '<path d="M3 8.500 10 4l7 4.500V16H3zM6.500 16v-5h7v5M6.500 13.500h7"/>',
     scales: '<path d="M10 3.500v13M6 16.500h8M4 6h12M4 6l-2 5h4zM16 6l-2 5h4z"/>',
     board: '<rect x="3" y="4" width="4" height="12" rx="1"/><rect x="8" y="4" width="4" height="8" rx="1"/><rect x="13" y="4" width="4" height="10" rx="1"/>',
@@ -96,7 +100,7 @@
   // Numbers and dates. Days count from SUPPLY.now, as in the shared data.
   const two = (n) => String(n).padStart(2, '0');
   FE.fmt = {
-    money: S.money, num: S.number, date: S.date,
+    money: S.money, num: (n) => S.number(n).replace('-', '\u2212'), date: S.date,
     short: (value) => (value < 1000 ? S.money(value) : new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: value < 1e6 ? 0 : 1 }).format(value)), // €690K
     pct: (part, whole) => (whole ? Math.round((part / whole) * 100) : 0),
     iso: (day) => { const d = S.at(day); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; },

@@ -184,19 +184,20 @@
   };
 
   // Map of plants and customers, on the invented map of the shared data (100 by 70). -------------------------------
+  D.LAND = '<path class="smap__land" d="M4 30Q7 12 22 6T48 5 72 10 92 14Q99 26 94 39T82 57 66 66 38 68 14 62 4 46Q1 38 4 30Z"/><path class="smap__river" d="M30 3Q36 18 44 26T52 44 47 69"/>';
+  D.bend = (a, b) => ({ x: (a.x + b.x) / 2 + (b.y - a.y) * 0.14, y: (a.y + b.y) / 2 - (b.x - a.x) * 0.14 });
+  D.curve = (a, b) => { const c = D.bend(a, b); return `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`; };
   D.map = (orders, onopen) => {
     const open = orders.filter((o) => S.stages.indexOf(o.stage) < 3);
     const groups = S.customers.map((c) => ({ c, list: open.filter((o) => o.customer === c.id) })).filter((g) => g.list.length);
-    const curve = (a, b) => `M${a.x} ${a.y}Q${(a.x + b.x) / 2 + (b.y - a.y) * 0.14} ${(a.y + b.y) / 2 - (b.x - a.x) * 0.14} ${b.x} ${b.y}`;
     const lines = groups.flatMap(({ c, list }) => [...new Set(list.map((o) => o.plant))].map((id) => {
       const mine = list.filter((o) => o.plant === id);
-      return `<path class="smap__l${mine.some((o) => store.short(o)) ? ' is-bad' : ''}" d="${curve(S.plant(id), c)}"/>`;
+      return `<path class="smap__l${mine.some((o) => store.short(o)) ? ' is-bad' : ''}" d="${D.curve(S.plant(id), c)}"/>`;
     }));
-    const cover = S.sources && store.state().transfers.map((t) => `<path class="smap__move" d="${curve(S.plant(t.from), S.plant(t.to))}"/>`);
+    const cover = S.sources && store.state().transfers.map((t) => `<path class="smap__move" d="${D.curve(S.plant(t.from), S.plant(t.to))}"/>`);
     const at = (place) => ({ '--x': `${place.x}%`, '--y': `${(place.y / 70) * 100}%` });
-    const land = '<path class="smap__land" d="M4 30Q7 12 22 6T48 5 72 10 92 14Q99 26 94 39T82 57 66 66 38 68 14 62 4 46Q1 38 4 30Z"/><path class="smap__river" d="M30 3Q36 18 44 26T52 44 47 69"/>';
     return h('div', { class: 'smap' },
-      FE.raw(`<svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">${land}${lines.join('')}${(cover || []).join('')}</svg>`),
+      FE.raw(`<svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">${D.LAND}${lines.join('')}${(cover || []).join('')}</svg>`),
       S.plants.map((p) => h('div', { class: 'smap__plant', style: at(p) }, h('span', {}, icon('stock')), h('b', {}, p.name))),
       groups.map(({ c, list }) => {
         const bad = list.some((o) => store.short(o)); const block = list.some((o) => store.blocked(o));

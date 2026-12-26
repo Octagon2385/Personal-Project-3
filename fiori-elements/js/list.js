@@ -10,9 +10,9 @@
   let host = null; let key = null;
 
   // State of each app --------------------------------------------------------------------------------------
-  const blank = () => ({ filters: {}, dates: {}, search: '', value: 0, tab: 'All', sort: null, cols: null, fields: null });
+  const blank = () => ({ filters: {}, dates: {}, search: '', value: 0, tab: 'All', sort: null, cols: null, fields: null, group: null });
   const states = {};
-  list.state = (app) => (states[app] = states[app] || { ...blank(), variant: 'std', limit: 20, selected: new Set(), open: !FE.phone(), days: false, picked: [], extra: [], messageClosed: false });
+  list.state = (app) => (states[app] = states[app] || { ...blank(), variant: 'std', limit: 20, selected: new Set(), open: !FE.phone(), days: false, picked: [], extra: [], messageClosed: false, layout: 'both', visual: false, dim: null, closed: new Set() });
   const L = () => list.state(key);
   const def = () => FE.defs[key];
   const COUNTED = Object.keys(blank());
@@ -29,6 +29,10 @@
   // Filtering ------------------------------------------------------------------------------------------------
   const DATES = [['any', 'Any date', () => true], ['past', 'Before today', (d) => d < 0], ['today', 'Today', (d) => d === 0], ['next7', 'Next 7 days', (d) => d >= 0 && d <= 7], ['next14', 'Next 14 days', (d) => d >= 0 && d <= 14], ['later', 'Later than that', (d) => d > 14]];
   const dateTest = (value) => (typeof value === 'number' ? (d) => d === value : DATES.find(([k]) => k === value)[2]);
+  const idOf = (rec) => (def().id ? def().id(rec) : rec.id);
+  list.ids = () => { const t = tabOf(); return grouped(sorted(list.rows()), (t && t.group) || L().group).map(idOf); };
+  const tabOf = () => def().tabs.find((t) => t.key === L().tab);
+  const grouped = (rows, p) => { if (!p) return rows; const f = def().fields[p]; return [...rows].sort((a, b) => f.text(a).localeCompare(f.text(b))); };
   const raw = (rec, p) => def().fields[p].get(rec);
   const passes = (rec, state = L()) => {
     const d = def();
@@ -104,8 +108,11 @@
     const n = activeFilters();
     return h('div', { class: 'fbar', role: 'search', 'aria-label': 'Filters', ...x(`${key}/SelectionFields`, 'UI.SelectionFields') },
       h('div', { class: 'fbar__f' }, h('div', { class: 'ff' }, h('span', { class: 'ff__gap', 'aria-hidden': 'true' }), h('span', { class: 'fld' }, search, icon('search'))), shownFields().map(filterField), def().customFilter && ext.on(def().customFilter.ext) && sliderFilter()),
-      h('div', { class: 'fbar__a' }, ui.btn('Clear', clear, { kind: 'ghost', disabled: !n, fk: 'clear' }), ui.btn(`Adapt filters${n ? ` (${n})` : ''}`, adaptFilters, { kind: 'ghost', fk: 'adapt' })));
+      h('div', { class: 'fbar__a' }, visualSwitch(), ui.btn('Clear', clear, { kind: 'ghost', disabled: !n, fk: 'clear' }), ui.btn(`Adapt filters${n ? ` (${n})` : ''}`, adaptFilters, { kind: 'ghost', fk: 'adapt' })));
   };
+
+  const visualSwitch = () => def().visual && ui.segmented('Kind of filter', [{ value: false, label: 'Compact filters', icon: 'desk' }, { value: true, label: 'Visual filters', icon: 'chart' }], L().visual, (v) => { L().visual = v; list.render(); }, { fk: 'visual' });
+  const visualBar = () => h('div', { class: 'fbar fbar--v' }, FE.listParts.visual(def(), L(), change), h('div', { class: 'fbar__a' }, visualSwitch(), ui.btn('Clear', clear, { kind: 'ghost', disabled: !activeFilters(), fk: 'clear' })));
 
   // Columns -----------------------------------------------------------------------------------------------------
   const allColumns = () => active(def().columns.map((c) => ({ ...c, on: true, start: c.on !== false }))).filter((c) => !c.unless || !ext.on(c.unless)).map((c) => ({ ...c, id: c.id || c.p, label: c.label || def().fields[c.p].label }));
@@ -122,6 +129,7 @@
   const headMenu = (anchor, col) => ui.menu(anchor, [
     col.p ? { icon: 'arrowup', label: 'Sort ascending', run: () => change((s) => { s.sort = { p: col.p, desc: false }; }) } : { label: 'Own columns can\u2019t be sorted', disabled: true },
     col.p && { icon: 'arrowdown', label: 'Sort descending', run: () => change((s) => { s.sort = { p: col.p, desc: true }; }) },
+    col.p && (def().fields[col.p].options || def().fields[col.p].type === 'ref') && !(tabOf() || {}).group && { icon: 'bullets', label: L().group === col.p ? 'Stop grouping' : 'Group by this column', run: () => change((s) => { s.group = s.group === col.p ? null : col.p; }) },
     { divider: true }, { icon: 'gear', label: 'Column settings', run: settings },
   ], { label: col.label, align: 'start' });
   const settings = () => {
@@ -139,30 +147,30 @@
   };
 
   // Table --------------------------------------------------------------------------------------------------------
-  const opens = () => def().object || def().opens;
-  const idOf = (rec) => (def().opens ? def().opens(rec) : rec.id);
   list.open = async (rec) => {
     const detour = def().detour && ext.on('rowNav') && def().detour(rec);
     if (detour && await ui.ask({ title: detour.title, state: 'info', text: detour.text, ok: detour.ok, cancel: detour.no })) { FE.app.go(detour.id); return; }
     FE.app.go(idOf(rec));
   };
   list.table = (rows, { width, simple } = {}) => {
-    const d = def(); const s = sort(); const select = !simple && d.actions.length > 0; const nav = !!opens();
+    const d = def(); const s = sort(); const s2 = L(); const select = !simple && d.actions.length > 0; const nav = !!d.object;
     const { inline, popin, hidden } = layout(columns(), width / 16 - (select ? 3 : 0) - (nav ? 2 : 0) - 1);
     const shown = simple ? rows : rows.slice(0, L().limit); const span = inline.length + (select ? 1 : 0) + (nav ? 1 : 0); const chosen = L().selected;
     const toggle = (id) => { if (chosen.has(id)) chosen.delete(id); else chosen.add(id); list.render(); };
     const numeric = (col) => (col.p && d.fields[col.p].num ? 'num' : '');
-    const body = h('tbody');
+    const body = h('tbody'); const tab = tabOf(); const by = !simple && ((tab && tab.group) || s2.group); let last = null;
+    const groupRow = (rec) => { const f = d.fields[by]; const text = f.text(rec); if (text === last) return; last = text; const mine = rows.filter((r) => f.text(r) === text); const total = tab && tab.total && d.fields[tab.total]; body.append(h('tr', { class: 'grouprow' }, h('th', { colspan: span, scope: 'rowgroup' }, `${f.label}: ${text} (${mine.length})`, total && h('span', {}, `${total.label} ${total.format(mine.reduce((n, r) => n + total.get(r), 0))}`)))); };
     shown.forEach((rec, i) => {
-      const on = chosen.has(rec.id); const here = nav && FE.app.route.id === idOf(rec);
+      if (by) groupRow(rec);
+      const id = idOf(rec); const on = chosen.has(id); const here = nav && FE.app.route.id === id;
       const cls = `${nav ? 'row' : 'line'} crit--${FE.critName[d.rowCrit ? d.rowCrit(rec) : 0]}${on ? ' is-on' : ''}${here ? ' is-nav' : ''}`;
       const open = nav ? () => list.open(rec) : null; const label = d.fields[d.columns[0].p].text(rec);
-      body.append(h('tr', { class: cls, tabindex: nav ? (i === 0 ? '0' : '-1') : null, 'aria-current': here ? 'true' : null, 'aria-selected': select ? String(on) : null, 'data-id': rec.id, 'data-fk': `row:${rec.id}`, onclick: open },
-        select && h('td', { class: 'c-sel', onclick: (e) => e.stopPropagation() }, h('label', { class: 'check check--cell' }, h('input', { type: 'checkbox', checked: on, 'aria-label': `Select ${label}`, 'data-fk': `sel:${rec.id}`, onchange: () => toggle(rec.id) }), h('span', { class: 'box' }, icon('check')))),
-        inline.map((col, n) => h('td', { class: numeric(col) }, n === 0 ? h('b', {}, cell(rec, col), FE.store.draft(rec.id) && h('small', { class: 'draft' }, ' Draft')) : cell(rec, col))),
+      body.append(h('tr', { class: cls, tabindex: nav ? (i === 0 ? '0' : '-1') : null, 'aria-current': here ? 'true' : null, 'aria-selected': select ? String(on) : null, 'data-id': id, 'data-fk': `row:${id}`, onclick: open },
+        select && h('td', { class: 'c-sel', onclick: (e) => e.stopPropagation() }, h('label', { class: 'check check--cell' }, h('input', { type: 'checkbox', checked: on, 'aria-label': `Select ${label}`, 'data-fk': `sel:${id}`, onchange: () => toggle(id) }), h('span', { class: 'box' }, icon('check')))),
+        inline.map((col, n) => h('td', { class: numeric(col) }, n === 0 ? h('b', {}, cell(rec, col), FE.store.draft(id) && h('small', { class: 'draft' }, ' Draft')) : cell(rec, col))),
         nav && h('td', { class: 'c-nav' }, icon('right'))));
       const inlineAction = d.inline && d.inline.shown(rec);
-      if (popin.length || inlineAction) body.append(h('tr', { class: `${cls} popin`, onclick: open }, select && h('td', { class: 'c-sel' }), h('td', { colspan: span - (select ? 1 : 0) }, h('dl', {}, popin.map((col) => h('div', { ...(col.ext && i === 0 ? x(`ext:${col.ext}`, 'Custom column', true) : {}) }, h('dt', {}, `${col.label}:`), h('dd', {}, cell(rec, col))))), inlineAction && ui.btn(d.inline.label, () => d.inline.run(rec), { fk: `in:${rec.id}` }))));
+      if (popin.length || inlineAction) body.append(h('tr', { class: `${cls} popin`, onclick: open }, select && h('td', { class: 'c-sel' }), h('td', { colspan: span - (select ? 1 : 0) }, h('dl', {}, popin.map((col) => h('div', { ...(col.ext && i === 0 ? x(`ext:${col.ext}`, 'Custom column', true) : {}) }, h('dt', {}, `${col.label}:`), h('dd', {}, cell(rec, col))))), inlineAction && ui.btn(d.inline.label, (e) => { e.stopPropagation(); d.inline.run(rec); }, { fk: `in:${id}` }))));
     });
     const ghosts = simple ? [] : FE.store.newDrafts(d.kind);
     ghosts.forEach((draft) => body.prepend(h('tr', { class: 'row crit--info', tabindex: '-1', 'data-id': draft.id, onclick: () => FE.app.go(draft.id) }, select && h('td', { class: 'c-sel' }), h('td', { colspan: inline.length }, h('b', {}, draft.id, h('small', { class: 'draft' }, ' New draft, not saved yet'))), nav && h('td', { class: 'c-nav' }, icon('right')))));
@@ -178,9 +186,9 @@
       if (e.key === 'Enter') { e.preventDefault(); row.click(); }
       if (e.key === ' ' && select) { e.preventDefault(); toggle(row.dataset.id); }
     });
-    const allOn = rows.length > 0 && rows.every((rec) => chosen.has(rec.id));
-    const head = h('thead', {}, h('tr', {}, select && h('th', { class: 'c-sel' }, h('label', { class: 'check check--cell' }, h('input', { type: 'checkbox', checked: allOn, 'aria-label': 'Select all', 'data-fk': 'sel:all', onchange: () => { rows.forEach((rec) => (allOn ? chosen.delete(rec.id) : chosen.add(rec.id))); list.render(); } }), h('span', { class: 'box' }, icon('check')))),
-      inline.map((col) => { const is = col.p && s.p === col.p; return h('th', { class: numeric(col), scope: 'col', 'aria-sort': is ? (s.desc ? 'descending' : 'ascending') : null, style: inline.length > 1 ? { width: `${col.w}rem` } : null, ...x(col.ext ? `ext:${col.ext}` : `${key}/col:${col.p}`, col.ext ? 'Custom column' : 'UI.DataField', true) }, h('button', { type: 'button', class: 'colhead', 'aria-haspopup': 'menu', 'data-fk': `h:${col.id}`, onclick: (e) => headMenu(e.currentTarget, col) }, h('span', {}, col.label), is && icon(s.desc ? 'arrowdown' : 'arrowup'))); }),
+    const allOn = rows.length > 0 && rows.every((rec) => chosen.has(idOf(rec)));
+    const head = h('thead', {}, h('tr', {}, select && h('th', { class: 'c-sel' }, h('label', { class: 'check check--cell' }, h('input', { type: 'checkbox', checked: allOn, 'aria-label': 'Select all', 'data-fk': 'sel:all', onchange: () => { rows.forEach((rec) => (allOn ? chosen.delete(idOf(rec)) : chosen.add(idOf(rec)))); list.render(); } }), h('span', { class: 'box' }, icon('check')))),
+      inline.map((col) => { const is = col.p && s.p === col.p; return h('th', { class: numeric(col), scope: 'col', 'aria-sort': is ? (s.desc ? 'descending' : 'ascending') : null, style: inline.length > 1 ? { width: `${col.w}rem` } : null, ...x(col.ext ? `ext:${col.ext}` : `${key}/col:${col.p}`, col.ext ? 'Custom column' : FE.def.term(d.fields[col.p]), true) }, h('button', { type: 'button', class: 'colhead', 'aria-haspopup': 'menu', 'data-fk': `h:${col.id}`, onclick: (e) => headMenu(e.currentTarget, col) }, h('span', {}, col.label), is && icon(s.desc ? 'arrowdown' : 'arrowup'))); }),
       nav && h('th', { class: 'c-nav' }, h('span', { class: 'sr' }, 'Open'))));
     const more = !simple && rows.length > L().limit && h('button', { type: 'button', class: 'morerows', 'data-fk': 'more', onclick: () => { L().limit += 20; list.render(); } }, h('b', {}, 'More'), h('span', {}, `${L().limit} of ${rows.length}`));
     return { el: [h('div', { class: 'tablebox' }, h('table', { class: 'tbl tbl--main', 'aria-label': d.many }, head, body)), more], hidden };
@@ -195,13 +203,15 @@
     ui.toast(`${FE.plural(rows.length, 'row')} exported`);
   };
   const toolbar = (rows, hidden) => {
-    const d = def(); const s = L(); const ids = rows.map((r) => r.id).filter((id) => s.selected.has(id)); const kids = [];
+    const d = def(); const s = L(); const ids = rows.map(idOf).filter((id) => s.selected.has(id)); const kids = [];
     const all = active(d.actions);
     if (d.menu && ext.on(d.menu)) {
-      kids.push(h('div', { class: 'xwrap', ...x(`ext:${d.menu}`, 'Action menu') }, h('button', { type: 'button', class: 'btn btn--ghost', 'aria-haspopup': 'menu', 'data-fk': 'menu', onclick: (e) => ui.menu(e.currentTarget, all.map((a) => ({ label: a.label, run: () => a.run(ids), disabled: !a.enabled(ids) })), { label: d.menuLabel, align: 'start' }) }, h('span', {}, d.menuLabel), icon('down'))));
-    } else all.forEach((a) => kids.push(h('div', { class: 'xwrap', ...x(a.ext ? `ext:${a.ext}` : `${key}/action:${a.id}`, a.ext ? 'Custom action' : 'UI.DataFieldForAction', !a.ext) }, ui.btn(a.label, () => a.run(ids), { kind: 'ghost', disabled: !a.enabled(ids), fk: `a:${a.id}` }))));
+      kids.push(h('div', { class: 'xwrap', ...x(`ext:${d.menu}`, 'Action menu') }, h('button', { type: 'button', class: 'btn btn--ghost', 'aria-haspopup': 'menu', 'data-fk': 'menu', onclick: (e) => ui.menu(e.currentTarget, all.filter((a) => !a.menu && !a.copy).map((a) => ({ label: a.label, run: () => a.run(ids), disabled: !a.enabled(ids) })), { label: d.menuLabel, align: 'start' }) }, h('span', {}, d.menuLabel), icon('down'))));
+    }
+    all.filter((a) => a.copy || !(d.menu && ext.on(d.menu))).forEach((a) => kids.push(a.menu ? h('div', { class: 'xwrap', ...x(`${key}/actionGroup:${a.id}`, 'UI.DataFieldForActionGroup', true) }, h('button', { type: 'button', class: 'btn btn--ghost', 'aria-haspopup': 'menu', 'data-fk': `a:${a.id}`, onclick: (e) => ui.menu(e.currentTarget, a.menu.map((m) => ({ label: m.label, run: () => m.run(ids), disabled: !m.enabled(ids) })), { label: a.label, align: 'start' }) }, h('span', {}, a.label), icon('down'))) : h('div', { class: 'xwrap', ...x(a.ext ? `ext:${a.ext}` : `${key}/action:${a.id}`, a.ext ? 'Custom action' : a.intent ? 'UI.DataFieldForIntentBasedNavigation' : 'UI.DataFieldForAction', !a.ext) }, ui.btn(a.label, () => a.run(ids), { kind: a.emph && a.enabled(ids) ? 'emph' : 'ghost', disabled: !a.enabled(ids), fk: `a:${a.id}` }))));
     if (d.massEdit) kids.push(h('div', { class: 'xwrap', ...x(`${key}/massEdit`, 'enableMassEdit', true) }, ui.btn('Edit', () => d.massEdit(ids), { kind: 'ghost', disabled: ids.length < 2, title: 'Edit several orders at once', fk: 'mass' })));
     if (d.key === 'sales' && ext.on('toolbarDays')) kids.push(h('div', { class: 'xwrap', 'data-prio': '7', ...x('ext:toolbarDays', 'Toolbar content') }, ui.segmented('Show dates as', [{ value: false, label: 'Dates' }, { value: true, label: 'Days from today' }], s.days, (v) => { s.days = v; list.render(); FE.app.saveState(); }, { fk: 'days' })));
+    if (d.alp) kids.push(h('div', { class: 'xwrap', 'data-prio': '6' }, FE.listParts.layout(d, s, list.render)));
     if (d.create) kids.push(h('div', { class: 'xwrap', 'data-prio': '1' }, ui.btn('Create', d.create, { kind: 'ghost', fk: 'create' })));
     return ui.overflow(h('div', { class: 'tbar', role: 'toolbar', 'aria-label': 'Table actions' },
       h('h2', { 'data-keep': true, ...x(`${key}/HeaderInfo`, 'UI.HeaderInfo', true) }, `${d.many} (${rows.length})`), ids.length > 0 && h('span', { class: 'tbar__sel', 'data-keep': true }, `${ids.length} selected`), h('span', { class: 'grow', 'data-keep': true }), kids,
@@ -232,6 +242,9 @@
     ui.dialog({ title: 'Save view', width: 400, body: FE.act.field('Name', FE.act.wrap(name), { required: true }), buttons: [{ label: 'Save', kind: 'emph', run: (close) => { if (!name.value.trim()) { name.focus(); return; } const id = FE.uid('v'); L().extra.push({ id, name: name.value.trim(), state: FE.clone(Object.fromEntries(COUNTED.map((k) => [k, L()[k]]))) }); L().variant = id; close(); list.render(); ui.toast('View saved for this session'); } }, { label: 'Cancel' }] });
   };
   const kpis = () => def().kpis && ext.on('kpi') && h('div', { class: 'kpis', ...x('ext:kpi', 'Key figures') }, def().kpis().map((k) => h('button', { type: 'button', class: `kpi kpi--${FE.critName[k.crit]}`, 'data-fk': `kpi:${k.label}`, onclick: () => { list.set(key, k.set); list.render(); } }, icon(FE.critIcon[FE.critName[k.crit]]), h('span', { class: 'kpi__l' }, k.label), h('b', {}, k.value))));
+  const applySet = (set) => { list.set(key, set); list.render(); };
+  // A header that is described in the definition: what it shows when open, and the line when closed.
+  const ownHeader = () => { const o = def().header; return o && ext.on(o.ext) && (L().open ? h('section', { class: 'hbox', ...x(`ext:${o.ext}`, 'Custom header') }, h('h3', {}, o.title), o.open()) : h('p', { class: 'outline', ...x(`ext:${o.ext}`, 'Collapsed header') }, o.closed())); };
   const outlook = () => {
     if (!def().outlook || !ext.on('lrHeader')) return null;
     if (!L().open) { const due = FE.draw.outlookDays().slice(0, 5).reduce((n, d) => n + d.due.length, 0); return h('p', { class: 'outline', ...x('ext:lrHeader', 'Collapsed header') }, `${FE.plural(due, 'order')} due in the next five working days`); }
@@ -246,18 +259,23 @@
     const d = def(); if (!d || host.closest('[hidden]')) return;
     width = host.clientWidth; const top = host.scrollTop;
     const inner = width - 2 * parseFloat(getComputedStyle(host).getPropertyValue('--px')) * 16;
-    const tabBar = tabs(); const rows = sorted(list.rows()); const view = views().find((v) => v.key === L().tab);
-    [...L().selected].forEach((id) => { if (!d.rows().some((r) => r.id === id)) L().selected.delete(id); });
+    const tabBar = tabs(); const tab = tabOf(); const rows = grouped(sorted(list.rows()), (tab && tab.group) || L().group); const view = views().find((v) => v.key === L().tab);
+    [...L().selected].forEach((id) => { if (!d.rows().some((r) => idOf(r) === id)) L().selected.delete(id); });
     let content;
     if (view) content = h('section', { class: 'card card__p', ...x(`ext:${view.ext}`, 'Custom view') }, view.draw(rows, inner - 32));
-    else { const table = list.table(rows, { width: inner }); content = h('section', { class: 'card card--table', ...x(`${key}/LineItem`, 'UI.LineItem') }, toolbar(rows, table.hidden), table.el); }
+    else if (tab && tab.tree) content = h('section', { class: 'card', ...x(`${key}/Tree`, 'TreeTable') }, h('div', { class: 'tbar' }, h('h2', {}, `${d.many} (${rows.length})`), h('span', { class: 'grow' }), ui.btn('Close all', () => { rows.forEach((r) => L().closed.add(`/${d.fields[tab.tree[0]].get(r)}`)); list.render(); }, { kind: 'ghost', fk: 'treeclose' }), ui.btn('Open all', () => { L().closed.clear(); list.render(); }, { kind: 'ghost', fk: 'treeopen' })), FE.listParts.tree(d, L(), rows, tab.tree, list.render));
+    else {
+      const chart = d.alp && L().layout !== 'table' ? FE.listParts.chart(d, L(), rows, list.render) : null; const shown = chart ? chart.rows : rows;
+      const table = list.table(shown, { width: inner }); const card = h('section', { class: 'card card--table', ...x(`${key}/LineItem`, 'UI.LineItem') }, toolbar(shown, table.hidden), !(d.alp && L().layout === 'chart') && table.el);
+      content = [chart && chart.el, card];
+    }
     FE.keepFocus(() => host.replaceChildren(
       h('header', { class: 'pt' }, h('div', { class: 'pt__t' }, h('h1', { tabindex: '-1' }, h('button', { type: 'button', class: 'vm__b', 'aria-haspopup': 'dialog', 'data-fk': 'vm', onclick: (e) => variantMenu(e.currentTarget) }, h('span', {}, variant().name, dirty() && h('i', { title: 'Changed' }, '*')), icon('down')), h('span', { class: 'sr' }, `, ${d.title}`))),
-        kpis(),
+        kpis(), FE.listParts.tags(d, applySet),
         h('div', { class: 'pt__a' }, d.desk && ext.on('globalDesk') && ext.on('desk') && h('div', { class: 'xwrap', ...x('ext:globalDesk', 'Global action') }, ui.btn('Shortage desk', () => FE.app.go('desk'), { fk: 'desk' })),
           ui.btn('', () => { L().open = !L().open; list.render(); }, { kind: 'ghost', iconName: L().open ? 'up' : 'down', title: L().open ? 'Collapse header' : 'Expand header', fk: 'collapse', attrs: { 'aria-expanded': String(L().open) } }),
           ui.btn('', (e) => FE.act.share(e.currentTarget, { title: d.title, subject: `${d.title}: ${FE.plural(rows.length, 'result')}` }), { kind: 'ghost', iconName: 'share', title: 'Share', fk: 'share' }))),
-      h('div', { class: `ph${L().open ? '' : ' is-closed'}` }, outlook(), L().open && filterBar()),
+      h('div', { class: `ph${L().open ? '' : ' is-closed'}` }, outlook(), ownHeader(), L().open && (d.visual && L().visual ? visualBar() : filterBar())),
       h('div', { class: 'body' }, message(), tabBar, h('div', tabBar ? { id: 'view', role: 'tabpanel', 'aria-labelledby': `tab-${L().tab}` } : {}, content))));
     host.scrollTop = top;
     host.style.setProperty('--title-h', `${host.querySelector('.pt').offsetHeight}px`);

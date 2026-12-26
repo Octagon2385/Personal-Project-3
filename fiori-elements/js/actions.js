@@ -21,7 +21,7 @@
     control.focus();
     control.addEventListener('input', () => { host.classList.remove('fld--negative'); control.removeAttribute('aria-invalid'); label.querySelector('.pfield__e')?.remove(); }, { once: true });
   };
-  act.field = field; act.wrap = wrap; act.box = box;
+  act.field = field; act.wrap = wrap; act.box = box; act.area = area; act.invalid = invalid;
 
   // Asks for a reason, as generated dialogs do for an action with one parameter.
   const reasonDialog = ({ title, text, ok, kind = 'emph', label = 'Reason', value = '', run }) => {
@@ -33,13 +33,21 @@
   };
 
   // Sales ---------------------------------------------------------------------------------------------
-  act.nextStep = (ids) => {
+  act.nextStep = async (ids) => {
     const orders = ids.map((id) => store.find('order', id)).filter(store.nextStep);
     const ready = orders.filter((o) => !store.hold(o));
     const held = orders.filter((o) => store.hold(o));
     if (!ready.length) {
       ui.dialog({ title: 'Nothing can be done yet', state: 'critical', width: 440, body: h('ul', { class: 'doclist' }, held.map((o) => h('li', {}, icon('critical'), h('span', {}, `${o.id}: ${store.hold(o)}`)))), buttons: [{ label: 'Close', kind: 'emph' }] });
       return;
+    }
+    // A goods issue needs everything picked. The own check offers to confirm the rest first.
+    const unpicked = ready.filter((o) => o.stage === 'Picking' && store.pickState(o).crit !== 3);
+    if (unpicked.length) {
+      const [done, all] = unpicked.map(store.pickTotal).reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]);
+      const extra = h('div', ext.on('guardIssue') ? FE.x('ext:guardIssue', 'Check before the action') : {}, h('p', { class: 'dim' }, unpicked.map((o) => `Delivery ${o.delivery}`).join(', ')));
+      if (!ext.on('guardIssue')) { ui.dialog({ title: 'Goods issue can\u2019t be posted', state: 'negative', width: 440, body: [h('p', {}, 'Picking is not finished. Confirm the picked quantities first.'), extra], buttons: [{ label: 'Close', kind: 'emph' }] }); return; }
+      if (!(await ui.ask({ title: `${all - done} of ${FE.plural(all, 'piece')} not picked yet`, text: 'Confirm them as picked and post the goods issue?', ok: 'Confirm and post', extra }))) return;
     }
     ready.forEach((o) => store[store.nextStep(o).act](o));
     if (ids.length > 1) ui.toast(`${FE.plural(ready.length, 'sales order')} moved on${held.length ? `, ${held.length} on hold` : ''}`);
@@ -153,7 +161,7 @@
       } }, { label: 'Cancel' }],
     });
   };
-  act.convert = (requisition) => {
+  act.convert = (requisition, supplier) => {
     const material = S.material(requisition.material);
     const qty = box({ type: 'number', min: 1, value: requisition.qty, class: 'fld__in num' });
     let offers = []; let chosen = 0;
@@ -162,6 +170,7 @@
     const sum = () => { const n = (Number(qty.value) || 0) * (offers[chosen]?.price || 0); total.replaceChildren(`Net value ${fmt.money(n)}`, n > S.APPROVAL ? ', needs approval' : ''); };
     const draw = () => {
       offers = store.offers(requisition.material, Number(qty.value) || 1); chosen = Math.min(chosen, Math.max(0, offers.length - 1));
+      if (supplier) { chosen = Math.max(0, offers.findIndex((o) => o.supplier === supplier)); supplier = null; }
       list.replaceChildren(...offers.map((offer, i) => h('label', { class: 'offer' }, h('input', { type: 'radio', name: 'offer', checked: i === chosen, onchange: () => { chosen = i; sum(); } }), h('span', { class: 'dot' }),
         h('span', { class: 'offer__n' }, h('b', {}, S.supplier(offer.supplier).name), h('small', {}, `${offer.from}. ${S.supplier(offer.supplier).rating}% on time.`)), h('b', {}, fmt.money(offer.price)))));
       sum();

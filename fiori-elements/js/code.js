@@ -7,7 +7,7 @@
   const NEVER = '([^\\s\\S])';
   const TEXT = '("(?:[^"\\\\]|\\\\.)*"|`[^`]*`)';
   const RULES = {
-    cds: "(\\/\\/.*)|('(?:[^']|'')*')|(#[A-Za-z]\\w*)|(@[A-Za-z][\\w.]*|\\b(?:UI|Common)\\.[\\w.]+)|(\\b(?:annotate|with|true|false)\\b)|(\\b\\d+\\b)",
+    cds: "(\\/\\/.*)|('(?:[^']|'')*')|(#[A-Za-z]\\w*)|(@[A-Za-z][\\w.]*|\\b(?:UI|Common|Communication|Core|Measures|Capabilities|Aggregation|Hierarchy|Analytics)\\.[\\w.]+)|(\\b(?:annotate|with|true|false)\\b)|(\\b\\d+\\b)",
     xml: `(<!--.*?-->)|("[^"]*"?)|${NEVER}|(<\\/?[\\w:.]+|\\/?>)|(\\b[\\w:]+(?==))|${NEVER}`,
     json: `${NEVER}|("(?:[^"\\\\]|\\\\.)*"(?!\\s*:))|${NEVER}|("(?:[^"\\\\]|\\\\.)*"(?=\\s*:))|(\\b(?:true|false|null)\\b)|(\\b\\d+\\b)`,
     ts: `(\\/\\/.*|\\/\\*\\*.*)|${TEXT}|${NEVER}|(\\b(?:overrides|getExtensionAPI|editFlow|routing|viewState|share|intentBasedNavigation)\\b)|(\\b(?:import|from|export|default|class|extends|static|private|function|return|const|if|else|async|await|new|throw|this|void|as|true|false)\\b)|(\\b\\d+\\b)`,
