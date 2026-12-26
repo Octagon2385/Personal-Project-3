@@ -31,6 +31,17 @@ Smaller problems to find: a customer over its credit limit (1000476), a purchase
 - No SAP logo and no SAP "72" font. Each page says it is a mockup, that the data is invented, and that it is not affiliated with SAP.
 - It must not look like Personal Project 2: no sea charts, flags or split-line hero.
 
+## Home page of the Fiori elements site
+
+It follows My Home in SAP S/4HANA, so that people who know SAP find their way at once.
+
+- From top to bottom: greeting, To-Dos, apps, Insights. The To-Dos take one row, and all eight app tiles fit on a laptop screen without scrolling.
+- The tiles have the launchpad's own sizes. Their numbers change with what the visitor does.
+- The number and the chart of a KPI tile show the same measure, as in SAP Smart Business.
+- A To-Do opens the document with the problem and points at the button that solves it.
+- X-ray marks what comes with SAP and what needs own code. Custom are the tiles for the shortage desk and the stock, and the card with the next two weeks.
+- What the X-ray panel says about SAP has a source, linked in the panel. In SAP, My Home and the pages with tiles are separate; the panel says that the demo shows both at once.
+
 ## Parts
 
 | Part | Files | Done when |

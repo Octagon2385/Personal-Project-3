@@ -7,9 +7,15 @@
   const X = (FE.xray = { on: false, open: false, tab: 'inspect', selected: null });
   const el = () => document.getElementById('panel');
 
-  X.KINDS = { anno: { icon: 'at', name: 'Generated', say: 'SAP draws it from an annotation' }, ext: { icon: 'puzzle', name: 'Custom', say: 'Own code in a documented place' }, bb: { icon: 'block', name: 'Building block', say: 'Placed by own code, drawn by SAP' } };
-  X.kind = (id) => (id.startsWith('ext:') ? 'ext' : id.startsWith('bb:') ? 'bb' : 'anno');
-  const key = (kind) => h('span', { class: `xkey xkey--${kind}` }, icon(X.KINDS[kind].icon));
+  // The first three are for the apps, the last two for the home page. `look` is the way they are outlined.
+  X.KINDS = {
+    anno: { look: 'anno', icon: 'at', name: 'Generated', say: 'SAP draws it from an annotation' }, ext: { look: 'ext', icon: 'puzzle', name: 'Custom', say: 'Own code in a documented place' }, bb: { look: 'bb', icon: 'block', name: 'Building block', say: 'Placed by own code, drawn by SAP' },
+    std: { look: 'anno', icon: 'gear', name: 'Standard', say: 'Comes with SAP, set up without code', home: true }, own: { look: 'ext', icon: 'puzzle', name: 'Custom', say: 'Own code in a documented place', home: true },
+  };
+  X.kind = (id) => (id.match(/^(ext|bb|std|own):/) || [])[1] || 'anno';
+  X.look = (id) => X.KINDS[X.kind(id)].look;
+  const key = (kind) => h('span', { class: `xkey xkey--${X.KINDS[kind].look}` }, icon(X.KINDS[kind].icon));
+  const label = (id) => FE.homeParts.title(id) || FE.anno.label(id);
 
   // Everything the panel says about one part ---------------------------------------------------------------
   const BLOCKS = {
@@ -17,6 +23,7 @@
     FilterBar: ['the-filterbar-building-block-7838611', 'Reads UI.SelectionFields and filters the table it is linked to.'], Status: ['the-status-building-block-8d8d810', 'Reads one UI.DataPoint and shows its value, colour and icon.'],
   };
   X.info = (id) => {
+    if (X.KINDS[X.kind(id)].home) return FE.homeParts.info(id);
     if (X.kind(id) === 'ext') { const e = ext.get(id.slice(4)); return { title: e.name, sub: `${ext.kinds[e.kind]}, ${e.point}`, text: e.text, files: e.files, docs: e.docs, ext: e, chips: [] }; }
     if (X.kind(id) === 'bb') {
       const [, owner, block] = id.split(':'); const e = ext.get(owner); const [slug, text] = BLOCKS[block];
@@ -26,8 +33,8 @@
     }
     return FE.anno(id);
   };
-  const docLink = (d) => h('li', {}, h('a', { class: 'link', href: d.url, target: '_blank', rel: 'noopener' }, d.label, icon('external'), h('span', { class: 'sr' }, ' (new tab)')));
-  const chips = (list) => h('div', { class: 'chips' }, list.map((id) => h('button', { type: 'button', class: 'chip', 'data-fk': `chip:${id}`, onclick: () => { X.select(id); FE.reach(id); } }, FE.anno.label(id))));
+  const outside = (d) => h('a', { class: 'link', href: d.url, target: '_blank', rel: 'noopener' }, d.label, icon('external'), h('span', { class: 'sr' }, ' (new tab)'));
+  const chips = (list) => h('div', { class: 'chips' }, list.map((id) => h('button', { type: 'button', class: 'chip', 'data-fk': `chip:${id}`, onclick: () => { X.select(id); FE.reach(id); } }, label(id))));
   // Columns and filters can be switched here: the screen and the annotation change together.
   const choices = (id) => {
     const [app, part] = id.split('/'); const what = { LineItem: 'cols', SelectionFields: 'fields' }[part]; if (!what) return null;
@@ -40,16 +47,21 @@
       e && h('dl', { class: 'xfacts' }, h('div', {}, h('dt', {}, 'Affects'), h('dd', {}, e.affects)), h('div', {}, h('dt', {}, 'Own code'), h('dd', {}, ext.ownLines(e) ? FE.plural(ext.ownLines(e), 'line') : 'None')), e.since && h('div', {}, h('dt', {}, 'Needs SAPUI5'), h('dd', {}, `${e.since} or later`))),
       e && h('div', { class: 'xact' }, ui.switch('Switched on', e.on, (on) => ext.set(e.id, on), { fk: 'xon' }), ui.btn('Show it', () => X.jump(e.id), { fk: 'xjump', disabled: !e.on, iconName: 'right' })),
       e && e.tryIt && h('p', { class: 'xtry' }, h('b', {}, 'Try it. '), e.tryIt),
+      info.how && h('section', {}, h('h3', {}, kind === 'own' ? 'How to build it' : 'How to set it up'), h('ol', { class: 'steps' }, info.how.map((step) => h('li', {}, step)))),
       choices(id), FE.codeBox(info.files, id, kind, X.panel),
-      info.chips.length > 0 && h('section', {}, h('h3', {}, 'Belongs with'), chips(info.chips)), h('section', {}, h('h3', {}, 'Read more'), h('ul', { class: 'docs' }, info.docs.map(docLink)))];
+      info.here && h('p', { class: 'xtry' }, h('b', {}, 'Good to know. '), info.here),
+      info.chips.length > 0 && h('section', {}, h('h3', {}, 'Belongs with'), chips(info.chips)), h('section', {}, h('h3', {}, 'Read more'), h('ul', { class: 'docs' }, info.docs.map((d) => h('li', {}, outside(d)))))];
   };
   const index = () => {
-    const parts = X.parts();
-    if (!parts.length) return [h('h2', {}, 'Nothing generated here'), h('p', {}, 'The home page is a launchpad, not a Fiori elements app. Open an app to look inside it.'), h('div', { class: 'chips' }, ['sales', 'purchases', 'invoices'].map((app) => h('button', { type: 'button', class: 'chip', onclick: () => FE.app.go(app) }, FE.defs[app].title)))];
-    const custom = parts.filter((p) => X.kind(p.id) !== 'anno').length;
-    return [h('h2', {}, 'What draws this screen'), h('p', {}, `${parts.length - custom} parts are generated, ${custom} are custom. Point at a part to see what it is, press it to see the code.`),
-      h('ul', { class: 'xlegend' }, Object.entries(X.KINDS).map(([kind, k]) => h('li', {}, key(kind), h('span', {}, h('b', {}, k.name), h('small', {}, k.say))))),
-      h('ol', { class: 'xparts' }, parts.map(({ id, n }) => h('li', {}, h('button', { type: 'button', class: 'xpart', 'data-fk': `part:${id}`, onclick: () => { X.select(id); FE.reach(id); }, onpointerenter: () => X.hint(id, true), onpointerleave: () => X.hint(id, false) }, h('span', { class: `ball ball--${X.kind(id)}` }, n), h('span', {}, X.kind(id) === 'bb' ? `macros:${id.split(':')[2]}` : FE.anno.label(id)), h('small', {}, X.KINDS[X.kind(id)].name)))))];
+    const parts = X.parts(); const home = FE.app.route.page === 'home'; const own = parts.filter((p) => X.look(p.id) !== 'anno').length; const rest = parts.length - own;
+    const row = ({ id, n }) => h('li', {}, h('button', { type: 'button', class: 'xpart', 'data-fk': `part:${id}`, onclick: () => { X.select(id); FE.reach(id); }, onpointerenter: () => X.hint(id, true), onpointerleave: () => X.hint(id, false) },
+      h('span', { class: `ball ball--${X.look(id)}` }, n), h('span', {}, X.kind(id) === 'bb' ? `macros:${id.split(':')[2]}` : label(id)), h('small', {}, X.KINDS[X.kind(id)].name)));
+    return [h('h2', {}, 'What draws this screen'),
+      h('p', {}, home ? `${rest} parts come with SAP, ${own} are custom. Point at a part to see what it is, press it to see how it is made.` : `${rest} parts are generated, ${own} are custom. Point at a part to see what it is, press it to see the code.`),
+      h('ul', { class: 'xlegend' }, Object.entries(X.KINDS).filter(([, k]) => !!k.home === home).map(([kind, k]) => h('li', {}, key(kind), h('span', {}, h('b', {}, k.name), h('small', {}, k.say))))),
+      h('ol', { class: 'xparts' }, parts.map(row)),
+      home && [h('section', {}, h('h3', {}, 'Different in a real launchpad'), h('ul', { class: 'says' }, FE.homeParts.notes.map(({ head, text, doc }) => h('li', {}, h('b', {}, head), h('p', {}, text), doc && outside(doc))))),
+        h('section', {}, h('h3', {}, 'Look inside an app'), h('div', { class: 'chips' }, ['sales', 'purchases', 'invoices'].map((app) => h('button', { type: 'button', class: 'chip', 'data-fk': `in:${app}`, onclick: () => FE.app.go(app) }, FE.defs[app].title))))]];
   };
 
   // Catalogue ---------------------------------------------------------------------------------------------------

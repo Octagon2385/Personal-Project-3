@@ -168,6 +168,7 @@
   // Purchasing ---------------------------------------------------------------------------------------
   store.net = (rec) => rec.items.reduce((sum, item) => sum + item.qty * item.price, 0);
   store.openQty = (purchase) => purchase.items.reduce((sum, item, i) => sum + item.qty - purchase.received[i], 0);
+  store.openValue = (purchase) => purchase.items.reduce((sum, item, i) => sum + (item.qty - purchase.received[i]) * item.price, 0);
   store.canReceive = (purchase) => ['Confirmed', 'Partly received', 'Sent'].includes(purchase.status);
   store.purchaseCrit = { 'Awaiting approval': 2, Sent: 0, Confirmed: 5, 'Partly received': 2, Received: 3, Rejected: 1 };
   store.lateDays = (purchase) => (purchase.confirmed === null || purchase.confirmed === undefined ? 0 : S.workdaysBetween(purchase.due, purchase.confirmed));
@@ -238,8 +239,11 @@
   store.decision = (bill) => now.decisions[bill.id];
 
   // What still needs a person: the shared list without everything that has been handled here.
+  // A late delivery counts for as long as a sales order is short of what it brings.
+  const isMissed = (purchase) => S.orders.some((order) => order.plant === purchase.plant && store.items(order).some((item) => item.short && purchase.items.some((i) => i.material === item.material)));
   store.issues = () => S.issues().filter((issue) => {
     if (issue.type === 'short') { const order = store.find('order', issue.doc); return store.items(order).some((item) => item.material === issue.material && item.short); }
+    if (issue.type === 'late') return isMissed(store.find('purchase', issue.doc));
     if (issue.type === 'credit') return !now.released[issue.doc];
     if (issue.type === 'match') return !now.decisions[issue.doc];
     return true;

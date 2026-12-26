@@ -1,68 +1,87 @@
-/* The launchpad: a mint band like the panel of the machine, with a lamp for each open decision. */
-.home { display: grid; gap: 1.75rem; max-width: 84rem; margin: 0 auto; padding: 1.75rem var(--px) 3rem; }
+/* The home page: a mint band like the panel of the machine, with a lit lamp for everything that goes wrong. */
 #home { background: linear-gradient(color-mix(in srgb, var(--mint) 70%, var(--bg)) 0, color-mix(in srgb, var(--mint) 28%, var(--bg)) 13rem, var(--bg) 24rem) no-repeat; }
+[data-theme='light'] #home { --link: #0057d2; }
 [data-theme='dark'] #home { background: linear-gradient(#17332a 0, var(--bg) 22rem) no-repeat; }
-.home h1 { font-size: 1.75rem; }
-.home__h p { margin-top: .125rem; font-size: 1rem; }
-.home h2 { margin-bottom: .625rem; font-size: 1.125rem; }
-.home h3 { font-size: .9375rem; line-height: 1.3; }
-.tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .75rem; }
-.task { display: grid; align-content: start; gap: .375rem; padding: .875rem 1rem 1rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--sh0); }
-.task .btn { justify-self: start; margin-top: auto; }
-.task > .dim { margin-bottom: .375rem; }
-.task__k { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
-.task--SD .task__k { color: var(--sd-ink); }
-.task--MM .task__k { color: var(--mm-ink); }
-.task__k .link { margin-left: auto; font-weight: 400; }
-.lamp { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--lamp); color: #2a0b04; }
-.lamp .ic { width: 1.1rem; }
-@container col (min-width: 640px) {
-  .task.is-first { grid-column: span 2; }
-  .task.is-first h3 { font-size: 1.375rem; }
-}
-@container col (min-width: 1180px) {
-  .tasks { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .task { grid-column: span 3; }
-  .task.is-first { grid-column: span 6; }
-  .task:nth-child(n + 4) { grid-column: span 4; }
-  .tasks:not(:has(.is-first)) .task { grid-column: span 4; }
-}
-.alldone { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--sh0); }
-.alldone > .ic { width: 2.5rem; height: 2.5rem; color: var(--pos); }
-.alldone h2 { margin: 0; }
-.alldone div { flex: 1; }
-.spaces { display: grid; gap: 1.75rem 1.5rem; }
-@container col (min-width: 1180px) { .spaces { grid-template-columns: 1fr 1fr; } }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-.tiles .is-wide { grid-column: span 2; }
-.tile {
-  position: relative;
+/* As wide as a row of twelve cells of regular tiles. The sizes of the tiles are in tiles.css. */
+.home {
+  --between: 1rem;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: .125rem;
-  height: 100%;
-  min-height: 8.5rem;
-  padding: .875rem 1rem;
-  border-radius: .75rem;
-  background: var(--surface);
-  box-shadow: var(--sh0);
-  color: var(--text);
-  text-decoration: none;
-  transition: box-shadow .15s;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--between);
+  max-width: calc(68.5rem + 2 * var(--px));
+  margin: 0 auto;
+  padding: .875rem var(--px) 2.5rem;
 }
-.tile:hover { box-shadow: 0 0 0 2px var(--tone); }
-.tile h3 { padding-right: 1.75rem; }
-.tile--SD, .tile--desk { --tone: var(--sd-ink); }
-.tile--MM { --tone: var(--mm-ink); }
-.tile__i { position: absolute; top: .75rem; right: .75rem; color: var(--tone); }
-.tile__n { align-self: end; }
-.tile__n b { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile__g { position: absolute; right: 1rem; bottom: .875rem; width: 10rem; }
-.tile__g > small { display: block; margin-bottom: .25rem; color: var(--label); font-size: .8125rem; }
-.minicols { position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: flex-end; gap: 4px; width: 7.5rem; height: 3.5rem; }
-.minicols i { flex: 1; height: var(--size); border-radius: 2px 2px 0 0; background: var(--tone); }
-@media (max-width: 599px) {
-  .home { gap: 1.5rem; padding-top: 1.25rem; }
-  .tiles { grid-template-columns: 1fr 1fr; }
-  .tile__g { width: 8.5rem; }
+.home__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
+.home h1 { font-size: 1.5rem; line-height: 1.25; }
+.home h2 { font-size: 1.125rem; line-height: 1.25; }
+.home h3 { font-size: .9375rem; line-height: 1.3; }
+
+/* To-Dos */
+.todo__h { display: flex; align-items: center; gap: 1rem; min-height: 2.5rem; margin-bottom: .25rem; }
+.todo .tabs { margin: 0; }
+.todo__l {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(18.875rem, calc((100% - 1rem) / 3));
+  gap: .5rem;
+  margin: -.25rem;
+  padding: .25rem;
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
+  scroll-padding: .25rem;
+}
+.todo__c, .todo__none { min-height: 6.375rem; padding: .75rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--sh0); }
+.todo__c { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 0 .625rem; scroll-snap-align: start; transition: box-shadow .15s; }
+.todo__c--SD { --tone: var(--sd-ink); --soft: var(--sd-soft); }
+.todo__c--MM { --tone: var(--mm-ink); --soft: var(--mm-soft); }
+.todo__c > .ic { position: absolute; top: .75rem; right: .5rem; width: 1rem; color: var(--label); }
+/* The link covers the whole card, and the buttons lie on top of it. */
+.todo__a { text-decoration: none; }
+.todo__a:focus-visible { outline: none; }
+.todo__a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.todo__c:hover { box-shadow: 0 0 0 2px var(--tone); }
+.todo__c:has(.todo__a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.todo__t h3 { margin-bottom: .125rem; padding-right: .75rem; }
+.todo__b { position: relative; z-index: 1; display: flex; gap: .375rem; margin-top: .5rem; }
+.todo__q .fld--negative ::placeholder { color: var(--neg); }
+.lamp, .todo__i { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%; }
+.lamp { background: radial-gradient(circle at 36% 30%, #ffd9c4 0 8%, #ff8a5e 38%, var(--lamp) 66%); box-shadow: 0 0 0 .1875rem color-mix(in srgb, var(--lamp) 18%, transparent), 0 0 .875rem color-mix(in srgb, var(--lamp) 60%, transparent); color: #2a0b04; }
+.todo__i { background: var(--soft); color: var(--tone); }
+:is(.lamp, .todo__i) .ic { width: 1.125rem; }
+.todo__none { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.todo__none > .ic { width: 1.875rem; height: 1.875rem; color: var(--pos); }
+.todo__none p { margin-right: .5rem; }
+
+/* Insights */
+.insights h2 { margin-bottom: .5rem; }
+.insights__c { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.icard { display: flex; flex-direction: column; padding: .875rem 1rem 1rem; }
+.icard header { margin-bottom: .5rem; }
+.icard .outlook { flex: 1; display: grid; grid-template-rows: auto 1fr; }
+.icard .oday { grid-template-rows: auto 1fr; }
+.icard__t { width: 100%; border-collapse: collapse; }
+.icard__t th { padding: .25rem .5rem .25rem 0; color: var(--label); font-weight: 400; font-size: .8125rem; text-align: left; }
+.icard__t td { height: 2.5rem; padding: .1875rem .5rem .1875rem 0; border-top: 1px solid var(--line); line-height: 1.25; }
+.icard__t td:not(:first-child) { white-space: nowrap; }
+.icard__t small { display: block; color: var(--label); font-size: .8125rem; }
+@container col (min-width: 58rem) { .insights__c { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+/* In a low laptop window the greeting and the tabs share a line, so that all tiles fit. */
+@media (max-height: 43.99rem) {
+  @container col (min-width: 58rem) {
+    .home { --between: .75rem; max-width: calc(57.75rem + 2 * var(--px)); padding-top: .375rem; }
+    .home__h { align-items: center; height: 2rem; }
+    .home__h p { padding-top: .1875rem; }
+    .todo { margin-top: calc(-2rem - var(--between)); }
+    .todo__h { justify-content: flex-end; min-height: 2rem; }
+    .todo .tab { min-height: 2rem; }
+    .space h2 { margin-bottom: .25rem; }
+    .todo__c, .todo__none { min-height: 5.5rem; padding-block: .625rem; }
+  }
+}
+/* On a phone the cards run to the edges of the screen. */
+@container col (max-width: 37.49rem) {
+  .todo__l { grid-auto-columns: calc(100cqw - 2 * var(--px) - 2rem); margin-inline: calc(-1 * var(--px)); padding-inline: var(--px); scroll-padding: var(--px); scrollbar-width: none; }
+  .todo__c:only-child { width: calc(100cqw - 2 * var(--px)); }
 }

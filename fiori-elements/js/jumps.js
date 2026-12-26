@@ -43,6 +43,7 @@
   };
   const frame = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
 
+  FE.point = reach;
   FE.reach = (id) => reach(`[data-x="${CSS.escape(id)}"]`);
   FE.jump = async (id) => {
     const e = FE.ext.get(id); if (!e.on) return null;

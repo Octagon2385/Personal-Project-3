@@ -94,7 +94,7 @@
     const list = store.issues();
     const ref = ui.popover(anchor, h('div', { class: 'msgs' }, h('h3', {}, 'Notifications'), list.length ? h('ul', {}, list.map((n) => h('li', {}, h('button', { type: 'button', class: 'msg', onclick: () => { ref.close(); app.go(n.doc); } }, h('span', { class: 'status--critical' }, icon('critical')), h('span', {}, h('b', {}, n.text), h('small', {}, n.doc)))))) : h('p', { class: 'pop__empty' }, 'Nothing needs your attention.')), { label: 'Notifications', width: 360, align: 'end' });
   };
-  app.reset = () => { store.reset(); FE.adapt.reset(); FE.list.reset(); FE.op.reset(); FE.desk.reset(); app.apply(true); ui.toast('The data is back to how it was'); };
+  app.reset = () => { store.reset(); FE.adapt.reset(); FE.list.reset(); FE.op.reset(); FE.desk.reset(); FE.todo.reset(); app.apply(true); ui.toast('The data is back to how it was'); };
   const user = (anchor) => ui.menu(anchor, [
     { heading: 'Ines Marlow, order desk' }, ext.on('adaptUi') && { icon: 'edit', label: 'Adapt UI', run: FE.adapt.start }, { icon: 'reset', label: 'Reset demo data', run: app.reset }, { divider: true },
     { heading: 'Theme' }, ...[['system', 'Same as the device'], ['light', 'Morning Horizon, light'], ['dark', 'Evening Horizon, dark']].map(([key, label]) => ({ label, checked: theme === key, run: () => { theme = key; keep('theme', key); paint(); } })),
@@ -140,7 +140,8 @@
     FE.home.attach($('home')); FE.list.attach($('begin')); FE.op.attach($('mid')); FE.desk.attach($('desk')); FE.xray.attach(); separator();
     let last = $('stage').clientWidth >= TWO_COLUMNS;
     new ResizeObserver(() => { const now = $('stage').clientWidth >= TWO_COLUMNS; if (now !== last) { last = now; app.apply(true); } }).observe($('stage'));
-    addEventListener('hashchange', () => app.apply());
+    // The Back button leaves an open dialog behind, so it closes first.
+    addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close()); app.apply(); });
     app.apply(true);
   });
 })();

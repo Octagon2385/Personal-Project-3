@@ -10,7 +10,7 @@
   // JSON with short objects kept on one line.
   const json = (v, d = 0) => {
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
-    const list = Array.isArray(v);
+    const list = Array.isArray(v); if (!Object.keys(v).length) return list ? '[]' : '{}';
     const flat = list ? `[${v.map((x) => json(x)).join(', ')}]` : `{ ${Object.entries(v).map(([k, x]) => `"${k}": ${json(x)}`).join(', ')} }`;
     if (flat.length < 48 && !flat.includes('\n')) return flat;
     const pad = '  '.repeat(d + 1);

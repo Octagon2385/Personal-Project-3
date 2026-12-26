@@ -224,9 +224,27 @@
       }))))));
   };
 
-  // A row of small columns, for tiles.
-  D.columns = (values, label) => {
-    const top = Math.max(...values.map((v) => v.value), 1);
-    return figure('minicols', label, values.map((v) => h('i', { class: v.mark ? 'is-mark' : '', style: { '--size': `${Math.max(4, (v.value / top) * 100)}%` } })));
+  // For the wide tiles on the home page ------------------------------------------------------------------------------
+  // Up to three bars with names and values, like the comparison tile of SAP Smart Business.
+  D.compare = (title, rows) => {
+    const top = Math.max(...rows.map((r) => r.value), 1);
+    return figure('cmp', `${title}: ${rows.map((r) => `${r.label} ${r.text || r.value}`).join(', ')}`, h('small', {}, title),
+      rows.map((r) => h('p', {}, h('span', {}, r.label), h('b', {}, r.text || r.value), bar('cmp__b', 0, (r.value / top) * 100))));
+  };
+  // A dot for every piece: filled when it is in stock or on the way, an empty ring when it is missing.
+  D.units = (title, { qty, confirmed, planned, short, free }) => {
+    const per = Math.ceil(qty / 60) || 1; const dots = Math.ceil(qty / per); const here = Math.floor(confirmed / per); const coming = Math.floor(planned / per);
+    const text = short || planned ? [`${confirmed} in stock`, planned && `${planned} on the way`, short && `${short} missing`].filter(Boolean).join(', ') : `All ${qty} ${free === null ? 'shipped' : 'in stock'}`;
+    return figure('units', `${title}: ${text}`, h('small', {}, title),
+      h('div', { class: 'units__d' }, Array.from({ length: dots }, (_, i) => h('i', { class: i < here ? '' : i < here + coming ? 'is-coming' : 'is-missing', style: { '--i': i } }))),
+      h('p', {}, text, per > 1 && `. One dot is ${per} pieces.`));
+  };
+  // One material in every plant, all on the same scale: promised, free, on the way and short.
+  D.plants = (title, list) => {
+    const rows = list.map((r) => { const gap = Math.max(0, r.promised - r.onHand); const coming = Math.min(gap, r.coming); return { ...r, coming, short: gap - coming, text: gap > coming ? `${fmt.num(gap - coming)} short` : gap ? `${fmt.num(gap)} on the way` : `${fmt.num(r.onHand - r.promised)} free` }; });
+    const top = Math.max(...rows.map((r) => Math.max(r.onHand, r.promised)), 1); const at = (n) => (n / top) * 100;
+    return figure('plants', `${title}: ${rows.map((r) => `${r.name} ${r.text}`).join(', ')}`, h('small', {}, title),
+      rows.map((r) => h('p', { class: r.short ? 'is-short' : '' }, h('span', {}, r.name), h('b', {}, r.text),
+        h('span', { class: 'meter' }, bar('meter__free', 0, at(r.onHand)), bar('meter__promised', 0, at(Math.min(r.promised, r.onHand))), r.coming > 0 && bar('meter__plan', at(r.onHand), at(r.coming)), r.short > 0 && bar('meter__miss', at(r.onHand + r.coming), at(r.short))))));
   };
 })();

@@ -12,7 +12,7 @@ A portfolio piece with design mockups for SAP SD and MM, reached from one main p
 
 ## Current status
 
-All three pages are built and checked in Chrome. Not checked: Firefox, Safari, real phones, screen readers, sound, and the 3D view on a computer without a dedicated graphics card. The UI5 code samples have not been run in a real SAPUI5 app.
+All three pages are built and checked in Chrome. Not checked: Firefox, Safari, real phones, screen readers, sound, and the 3D view on a computer without a dedicated graphics card. The UI5 code samples have not been run in a real SAPUI5 app; the JSON samples of the home page were checked against SAP's manifest schema.
 
 ## Hosting
 

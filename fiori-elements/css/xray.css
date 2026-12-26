@@ -1,5 +1,6 @@
 /* X-ray: the screen as an assembly drawing on squared paper, with numbered parts. */
 [data-xray='on'] { --bg: #e9f1ee; --line: #c3d1cc; --grid: #d8e4df; }
+[data-xray='on'][data-theme='light'] { --link: #0057d2; --label: #50667c; }
 [data-xray='on'][data-theme='dark'] { --bg: #0e1816; --line: #2c3f39; --grid: #17241f; }
 [data-xray='on'] .xswitch { border-color: var(--x-own); background: var(--x-own-fill); }
 [data-xray='on'] .stage {
@@ -65,6 +66,21 @@ th.xr > .xtag { top: -.125rem; }
 [data-xray='on'] .strip.xr { padding-top: .75rem; }
 [data-xray='on'] .deskbox { padding: 1.25rem .5rem .5rem; }
 [data-xray='on'] .card--table { margin-top: 1rem; }
+
+/* The home page. The parts reach half a rem into the margin, so that the tiles keep their places. */
+[data-xray='on'] #home { background: none; }
+[data-xray='on'] .home { --between: 1.25rem; padding-top: 1.25rem; }
+[data-xray='on'] :is(.home__h, .todo, .space) { height: auto; margin: 0 -.5rem; padding: .875rem .5rem .5rem; }
+[data-xray='on'] .todo__h { justify-content: flex-start; margin: 0; }
+[data-xray='on'] .todo .tabs { margin: 0; padding: 0; }
+[data-xray='on'] .todo__l { margin-top: 0; padding-top: 1rem; }
+[data-xray='on'] .todo__c { padding-top: 1rem; }
+[data-xray='on'] .space h2 { margin-bottom: 1rem; }
+[data-xray='on'] .tiles { row-gap: 1.125rem; }
+[data-xray='on'] .tile__a { border-radius: .25rem; }
+[data-xray='on'] .xr--ext > .tile__a { background: none; }
+[data-xray='on'] .insights__c { gap: 1.125rem .5rem; margin-top: 1rem; }
+[data-xray='on'] .icard { padding-top: 1.25rem; }
 
 /* Switching on: a bright line passes over the screen. */
 .vt-scan::view-transition-old(root), .vt-scan::view-transition-new(root) { mix-blend-mode: normal; animation: none; }

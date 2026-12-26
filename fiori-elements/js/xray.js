@@ -21,12 +21,12 @@
     if (!X.on) return;
     const numbers = new Map(X.parts().map(({ id, n }) => [id, n]));
     stage().querySelectorAll('[data-x]').forEach((el) => {
-      const id = el.dataset.x; const kind = X.kind(id);
-      el.classList.add('xr', `xr--${kind}`); el.classList.toggle('xr--sub', !!el.dataset.xs); el.classList.toggle('is-selected', id === X.selected);
+      const id = el.dataset.x; const { look, name, icon: sign, home } = X.KINDS[X.kind(id)];
+      el.classList.add('xr', `xr--${look}`); el.classList.toggle('xr--sub', !!el.dataset.xs); el.classList.toggle('is-selected', id === X.selected);
       el.querySelector(':scope > .xtag')?.remove();
       if (el.matches('button, a')) return;
-      el.prepend(h('button', { type: 'button', class: `xtag xtag--${kind}`, 'data-fk': `x:${id}`, tabindex: el.dataset.xs ? '-1' : null, 'aria-label': `Part ${numbers.get(id) || ''}, ${X.KINDS[kind].name}: ${el.dataset.xl}. Show code`, onclick: (e) => { e.stopPropagation(); e.preventDefault(); X.select(id); } },
-        h('span', { class: `ball ball--${kind}` }, numbers.get(id) || icon(X.KINDS[kind].icon)), h('span', { class: 'xtag__l' }, el.dataset.xl)));
+      el.prepend(h('button', { type: 'button', class: `xtag xtag--${look}`, 'data-fk': `x:${id}`, tabindex: el.dataset.xs ? '-1' : null, 'aria-label': `Part ${numbers.get(id) || ''}, ${name}: ${el.dataset.xl}. Show ${home ? 'how it is made' : 'code'}`, onclick: (e) => { e.stopPropagation(); e.preventDefault(); X.select(id); } },
+        h('span', { class: `ball ball--${look}` }, numbers.get(id) || icon(sign)), h('span', { class: 'xtag__l' }, el.dataset.xl)));
     });
   };
   const clean = () => stage().querySelectorAll('.xr').forEach((el) => { el.classList.remove('xr', 'xr--anno', 'xr--ext', 'xr--bb', 'xr--sub', 'is-selected', 'is-hint'); el.querySelector(':scope > .xtag')?.remove(); });

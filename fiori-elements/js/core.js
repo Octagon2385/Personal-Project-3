@@ -97,6 +97,7 @@
   const two = (n) => String(n).padStart(2, '0');
   FE.fmt = {
     money: S.money, num: S.number, date: S.date,
+    short: (value) => (value < 1000 ? S.money(value) : new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: value < 1e6 ? 0 : 1 }).format(value)), // €690K
     pct: (part, whole) => (whole ? Math.round((part / whole) * 100) : 0),
     iso: (day) => { const d = S.at(day); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; },
     fromIso: (text) => { const d = new Date(`${text}T00:00`); return Number.isNaN(d.getTime()) ? null : Math.round((d - S.at(0)) / 86400000); },
@@ -110,9 +111,9 @@
     const key = active && active.closest ? (active.dataset.fk || null) : null;
     const range = key && 'selectionStart' in active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
     draw();
-    if (!key) return;
+    if (!key || document.activeElement === active) return;
     const next = document.querySelector(`[data-fk="${CSS.escape(key)}"]`);
-    if (!next || next === document.activeElement) return;
+    if (!next) return;
     next.focus({ preventScroll: true });
     if (range && 'setSelectionRange' in next) { try { next.setSelectionRange(...range); } catch (e) { /* not a text field */ } }
   };
