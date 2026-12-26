@@ -14,6 +14,10 @@ A portfolio piece with design mockups for SAP SD and MM, reached from one main p
 
 All three pages are built and checked in Chrome. Not checked: Firefox, Safari, real phones, screen readers, sound, and the 3D view on a computer without a dedicated graphics card. The UI5 code samples have not been run in a real SAPUI5 app.
 
+## Hosting
+
+GitHub Pages, from `main` at the repo root: <https://octagon2385.github.io/Personal-Project-3/>. Every push updates the live site.
+
 ## Constraints
 
 - Mockups only: nothing here is reusable UI5 code.
