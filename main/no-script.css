@@ -1,0 +1,4 @@
+/* Without scripts the machine cannot run, so the page keeps the story, the doors and the advice. */
+.layer, .station, .tank, .after-tank, .taps, .status, .rack, .compare { display: none; }
+.line { display: block; }
+.story { max-width: 30ch; font-size: clamp(1.1rem, 2.2vw, 1.8rem); }

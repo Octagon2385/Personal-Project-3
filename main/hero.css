@@ -1,0 +1,241 @@
+/* Registered so that scripts read the pipe radius as a finished pixel value. */
+@property --pipe { syntax: '<length>'; inherits: true; initial-value: 24px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --edge: clamp(16px, 3.4vw, 64px);
+  --chrome: conic-gradient(from 210deg, #fff, #8fa1a7 12%, #f4fbf9 22%, #56676e 38%, #dbe8e4 52%, #fff 60%, #72858c 74%, #e8f2ef 88%, #fff);
+}
+html { background: var(--porcelain); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--plum); font: 400 1rem/1.5 var(--font-text); }
+p, h1, h2, h3 { margin: 0; }
+p { text-wrap: pretty; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.skip { position: absolute; left: 12px; top: -80px; z-index: 5; padding: 12px 18px; background: var(--plum); color: var(--porcelain); }
+.skip:focus { top: 12px; }
+
+/* The hero is one mint enamel panel. The canvases hold the pipework; everything else sits on top. */
+.hero {
+  --pipe: clamp(19px, 3.3vh, 34px);
+  --stacked: no;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 620px;
+  max-height: 1240px;
+  padding: 0 var(--edge) clamp(20px, 3.4vh, 44px);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 12% -8%, #e4f7ed 0, transparent 70%),
+    radial-gradient(70% 70% at 105% 110%, #96d0b7 0, transparent 72%),
+    var(--mint);
+}
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#layer-back { z-index: -3; }
+#layer-flow { z-index: -2; }
+#layer-front { z-index: -1; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: clamp(10px, 2vh, 22px) 0 0; }
+.badge {
+  padding: 5px 16px 6px;
+  border-radius: 5px;
+  background: var(--plum);
+  box-shadow: 0 0 0 2px #e9f3f0, 0 0 0 3px #6f8289, 0 4px 8px rgb(16 66 54 / .35);
+  color: #f6e6f0;
+  font: 750 1.2rem/1.2 var(--font-display);
+  font-stretch: 135%;
+}
+.pause {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 6px;
+  background: transparent; font-weight: 600; cursor: pointer;
+}
+.pause:hover { background: rgb(255 255 255 / .45); }
+.pause svg { width: 15px; height: 15px; fill: currentColor; }
+.pause:not(.is-paused) .pause-play, .pause.is-paused .pause-bars { display: none; }
+
+h1 {
+  margin-top: clamp(4px, 1.4vh, 18px);
+  font: 700 4.25vw/1 var(--font-display);
+  white-space: nowrap;
+}
+/* Letters are separate spans so that each can stretch. */
+.title-line span { white-space: pre; }
+
+.machine {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 25vw);
+  column-gap: calc(var(--pipe) * 3.8 + 26px);
+  min-height: 0;
+  padding-top: clamp(14px, 3vh, 40px);
+}
+.line {
+  display: grid;
+  grid-template-columns: minmax(180px, .8fr) minmax(330px, 1.55fr) minmax(230px, 1fr);
+  grid-template-areas:
+    "supplier warehouse customer"
+    "pipe tank after"
+    "story taps status";
+  column-gap: clamp(20px, 2vw, 40px);
+  align-content: center;
+}
+.station { line-height: 1.3; padding-bottom: 14px; align-self: end; }
+.station strong { display: block; font-weight: 700; font-size: 1.05rem; }
+.station-supplier { grid-area: supplier; }
+.station-warehouse { grid-area: warehouse; text-align: center; }
+.station-customer { grid-area: customer; text-align: right; }
+
+.tank { grid-area: tank; height: clamp(112px, 19vh, 210px); }
+.after-tank { grid-area: after; position: relative; display: flex; align-items: center; }
+.customer-ring { position: absolute; right: calc(var(--pipe) * 1.2); width: 0; height: 0; }
+
+.gauge {
+  width: clamp(92px, 14.5vh, 150px);
+  margin-left: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #eef5f2 62%, #cfdcd8 65%, transparent 66%), var(--chrome);
+  box-shadow: 0 8px 14px rgb(16 66 54 / .4);
+  flex: none;
+}
+.gauge text { fill: var(--plum); font: 700 13px var(--font-display); text-anchor: middle; }
+.gauge .gauge-unit { font: 600 11px var(--font-text); }
+#gauge-marks { transform: scale(.88); transform-origin: 60px 60px; }
+.mark, .mark-major { stroke: var(--plum); stroke-width: 1.2; }
+.mark-major { stroke-width: 2.6; }
+#needle { fill: #c22e0c; transform-origin: 60px 60px; transform: rotate(-120deg); }
+.gauge-hub { fill: var(--plum); }
+
+.story { grid-area: story; padding-top: clamp(26px, 5vh, 56px); max-width: 34ch; font-size: clamp(.95rem, .55vw + .5rem, 1.15rem); line-height: 1.45; }
+
+.taps { grid-area: taps; display: grid; grid-template-columns: repeat(4, 1fr); padding: clamp(30px, 6vh, 64px) 5% 0; }
+.tap {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 0; padding: 0 2px 6px;
+  border: 0; border-radius: 8px;
+  background: none; line-height: 1.25; text-align: center; cursor: pointer;
+}
+.tap-knob {
+  position: relative; display: grid; place-items: center;
+  width: clamp(48px, 7vh, 66px); aspect-ratio: 1; margin-bottom: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f4faf8 0 38%, #a9b9bd 40%, transparent 42%), var(--chrome);
+  box-shadow: 0 6px 10px rgb(16 66 54 / .4);
+}
+/* A quarter-turn handle: across the pipe is closed, along the pipe is open. */
+.tap-handle {
+  width: 122%; height: 30%; margin: 0 -11%;
+  border-radius: 99px;
+  background: linear-gradient(#84436f, #46123a 45%, #2f0a27);
+  box-shadow: 0 3px 5px rgb(20 40 36 / .45);
+  transition: transform .42s cubic-bezier(.3, 1.7, .5, 1);
+}
+.tap:hover .tap-handle { transform: rotate(-9deg); }
+.tap:active .tap-handle { transform: rotate(-24deg) scale(.96); transition-duration: .1s; }
+.tap[aria-pressed="true"] .tap-handle { transform: rotate(-90deg); background: linear-gradient(90deg, #2f9296, #0a6b70 45%, #05474b); }
+.tap[aria-pressed="true"]:hover .tap-handle { transform: rotate(-81deg); }
+.tap-name { font-weight: 700; }
+.tap-qty, .tap-cost { font-size: .9rem; white-space: nowrap; }
+.tap[aria-pressed="true"] .tap-qty { font-weight: 700; color: #064a4e; }
+
+.status { grid-area: status; display: flex; gap: 14px; padding-top: clamp(28px, 5.4vh, 60px); min-height: 196px; }
+.status-main { font: 750 1.4rem/1.12 var(--font-display); font-stretch: 88%; }
+.status-more { margin-top: 6px; line-height: 1.4; }
+.again { min-height: 44px; margin-top: 8px; padding: 0 16px; border: 2px solid var(--plum); border-radius: 6px; background: transparent; font-weight: 650; cursor: pointer; }
+.again:hover { background: var(--plum); color: var(--porcelain); }
+
+.lamp {
+  position: relative; flex: none; width: 34px; height: 34px;
+  border: 4px solid #dfe9e6; border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #c9b3b6 0 8%, #7c4a4d 40%, #4d2a30);
+  box-shadow: 0 0 0 1px #6f8289, 0 4px 7px rgb(16 66 54 / .4);
+}
+.lamp::before, .lamp::after { content: ''; position: absolute; border-radius: 50%; opacity: 0; transition: opacity .5s; }
+.lamp::before { inset: 0; background: radial-gradient(circle at 38% 32%, #fff3e2 0 10%, #ff8a5e 34%, #ff5a36 62%, #d93410); }
+.lamp::after { inset: -26px; z-index: -1; background: radial-gradient(circle, rgb(255 90 54 / .6), transparent 68%); }
+.lamp.is-lit::before { opacity: 1; }
+.lamp.is-lit::after { opacity: 1; animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .45; } }
+.is-still .lamp.is-lit::after { animation: none; }
+
+@media (min-width: 1100px) and (min-height: 780px) {
+  h1 { font-size: 7.4vw; line-height: .95; }
+  .title-line { display: block; }
+}
+
+/* Small laptops and tablets on their side: the story moves above the pipe. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .hero { --pipe: clamp(17px, 2.9vh, 24px); }
+  .machine { grid-template-columns: minmax(0, 1fr) 250px; }
+  .line {
+    grid-template-columns: 104px minmax(250px, 1fr) 186px;
+    grid-template-areas:
+      "story story story"
+      "supplier warehouse customer"
+      "pipe tank after"
+      "taps taps status";
+    column-gap: 14px;
+  }
+  .story { padding: 0 0 26px; max-width: 60ch; }
+  .station { font-size: .9rem; }
+  .taps { padding-inline: 100px 0; }
+  .status { min-height: 214px; }
+}
+
+/* Phones and upright tablets: the pipe runs across, down the right side and back over the doors. */
+@media (max-width: 899px) {
+  .hero { --pipe: clamp(12px, 2.1vw, 20px); --stacked: yes; height: auto; min-height: 100svh; max-height: none; }
+  h1 { font-size: 7.3vw; line-height: 1; }
+  .title-line { display: block; }
+  .machine { display: flex; flex-direction: column; padding-top: 8px; }
+  .line {
+    flex: 1;
+    grid-template-columns: minmax(44px, 13%) 1fr minmax(100px, 22%);
+    grid-template-areas:
+      "story story story"
+      "supplier supplier supplier"
+      "pipe tank after"
+      "taps taps taps"
+      "status status status"
+      "customer customer customer";
+    column-gap: 0;
+    align-content: space-evenly;
+  }
+  .story { padding-top: 0; max-width: 72ch; font-size: clamp(.9rem, 2vw, 1.1rem); line-height: 1.4; }
+  .station-warehouse { grid-area: supplier; justify-self: end; text-align: right; }
+  .station { padding: 8px 0 6px; font-size: .85rem; max-width: 50%; }
+  .station strong { font-size: .95rem; }
+  .station-customer strong { display: inline; margin-right: 4px; }
+  .station-customer { justify-self: end; max-width: none; padding: 0 calc(var(--pipe) * 2 + 18px) 6px 0; }
+  .tank { height: clamp(72px, 13vw, 130px); }
+  .gauge { width: clamp(62px, 11vw, 112px); margin-left: 6%; }
+  .customer-ring { right: 0; top: auto; bottom: 0; }
+  .taps { padding: 22px calc(var(--pipe) * 2 + 8px) 0 0; }
+  .tap-knob { width: clamp(46px, 7vw, 64px); }
+  .status { height: 94px; min-height: 0; padding: 10px calc(var(--pipe) * 2 + 18px) 0 0; }
+  .status-main { font-size: 1.15rem; }
+  .status-more { margin-top: 2px; font-size: .9rem; }
+  .line { position: relative; }
+  .again { position: absolute; left: 0; bottom: 0; margin: 0; padding: 0 10px; font-size: .9rem; }
+  .lamp { width: 28px; height: 28px; border-width: 3px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .line { grid-template-columns: 20% 1fr 29%; }
+  .tank { height: 16vw; }
+  .gauge { margin-left: 14%; }
+}
+@media (max-width: 480px) {
+  .badge { font-size: 1rem; padding: 4px 12px; }
+  .top { padding-top: 6px; }
+  .station-customer span { display: none; }
+  .tap { font-size: .85rem; }
+  .tap-qty, .tap-cost { font-size: .8rem; }
+  .hero { padding-bottom: 14px; }
+}

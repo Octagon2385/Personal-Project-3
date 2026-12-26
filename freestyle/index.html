@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Supply Live, Corvane Coffee Machines</title>
+  <meta name="description" content="A scale model of a supply chain. Move 42 missing grinders by hand and watch the delivery date and the cost change. A freestyle UI5 design mockup for SAP SD and MM.">
+  <meta name="theme-color" content="#46123a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2346123a'/%3E%3Cpath d='M9 6h14l-3.5 9h-7z' fill='%23bfe6d3'/%3E%3Cpath d='M12 15h8v9h-8z' fill='%23f7faf9'/%3E%3Cpath d='M9 24h14v3H9z' fill='%23c9d1d6'/%3E%3C/svg%3E">
+  <style>/* Also in brand.css, but Chrome can miss it there when the page is shown before that file has loaded. */
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+  </style>
+  <link rel="stylesheet" href="../shared/brand.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="map">
+  <main id="app">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="flat" aria-hidden="true" hidden></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="surface" tabindex="0" role="application" aria-label="Scale model of Corvane's supply chain" aria-describedby="surface-keys"></div>
+    <p id="surface-keys" class="unseen">Arrow keys move the view, plus and minus zoom, Q and E turn it. Everything in the model can also be opened from Find, and the shortage can be solved with the sliders under Shortage.</p>
+
+    <header id="top">
+      <a class="back" href="../index.html"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.500 2 3.5 6l4 4"/></svg>Corvane</a>
+      <h1>Supply Live</h1>
+      <div class="lever" role="group" aria-label="Scale">
+        <button type="button" data-go="map" aria-pressed="true">Map</button>
+        <button type="button" data-go="warehouse" aria-pressed="false">Warehouse</button>
+      </div>
+      <nav class="tools" aria-label="Panels and settings">
+        <button type="button" data-panel="plan" aria-expanded="false" aria-controls="dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-2.5 7h-5zM9 10h6v8H9zM6 21h12"/></svg><span>Shortage</span></button>
+        <button type="button" data-panel="find" aria-expanded="false" aria-controls="dock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg><span>Find</span></button>
+        <button type="button" data-panel="built" aria-expanded="false" aria-controls="dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 4l-3 16"/></svg><span>How it's built</span></button>
+        <button type="button" id="motion" class="small" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hold" d="M8 5v14M16 5v14"/><path class="go" d="m8 5 11 7-11 7z"/></svg><span class="unseen">Pause motion</span></button>
+        <button type="button" id="sound" class="small" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9q2 3 0 6M18.300 6.500q3.800 5.5 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg><span class="unseen">Sound</span></button>
+      </nav>
+    </header>
+
+    <section id="opening" aria-labelledby="opening-title">
+      <h2 id="opening-title"></h2>
+      <p id="opening-text"></p>
+      <button type="button" class="primary" id="begin">Fill the empty places</button>
+    </section>
+    <p id="hint" hidden></p>
+
+    <aside id="dock" aria-label="Details" hidden>
+      <button type="button" class="close" id="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="unseen">Close panel</span></button>
+      <div id="dock-body" tabindex="-1"></div>
+    </aside>
+
+    <section id="front" aria-label="Promise and days">
+      <div class="promise">
+        <svg id="gauge" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="reading">
+          <p id="when"></p>
+          <p id="what"></p>
+          <div class="acts">
+            <button type="button" id="undo" disabled>Undo</button>
+            <button type="button" id="send" class="primary">Send the goods</button>
+            <button type="button" id="skip" class="primary" hidden>Skip to the end</button>
+            <button type="button" id="again" hidden>Try again</button>
+          </div>
+        </div>
+      </div>
+      <div class="days">
+        <div class="today">
+          <button type="button" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.500v15l12.500-7.500z"/><path class="hold" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg><span class="unseen" id="play-name">Play the days</span></button>
+          <p id="date"></p>
+          <ul id="events"></ul>
+        </div>
+        <div class="strip">
+          <div id="cells" aria-hidden="true"></div>
+          <input type="range" id="day" min="0" step="1" value="0" aria-label="Day">
+        </div>
+      </div>
+      <p class="notice">Design mockup with invented data. Not affiliated with SAP.</p>
+    </section>
+    <p class="unseen" id="say" role="status" aria-live="polite"></p>
+  </main>
+  <noscript><p class="noscript">Supply Live needs JavaScript. <a href="../index.html">Back to Corvane Coffee Machines</a></p></noscript>
+
+  <script src="../shared/supply.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/land.js"></script>
+  <script src="js/warehouse.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/flat.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/papers.js"></script>
+  <script src="js/front.js"></script>
+  <script src="js/payoff.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

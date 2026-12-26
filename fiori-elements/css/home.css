@@ -1,0 +1,68 @@
+/* The launchpad: a mint band like the panel of the machine, with a lamp for each open decision. */
+.home { display: grid; gap: 1.75rem; max-width: 84rem; margin: 0 auto; padding: 1.75rem var(--px) 3rem; }
+#home { background: linear-gradient(color-mix(in srgb, var(--mint) 70%, var(--bg)) 0, color-mix(in srgb, var(--mint) 28%, var(--bg)) 13rem, var(--bg) 24rem) no-repeat; }
+[data-theme='dark'] #home { background: linear-gradient(#17332a 0, var(--bg) 22rem) no-repeat; }
+.home h1 { font-size: 1.75rem; }
+.home__h p { margin-top: .125rem; font-size: 1rem; }
+.home h2 { margin-bottom: .625rem; font-size: 1.125rem; }
+.home h3 { font-size: .9375rem; line-height: 1.3; }
+.tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .75rem; }
+.task { display: grid; align-content: start; gap: .375rem; padding: .875rem 1rem 1rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--sh0); }
+.task .btn { justify-self: start; margin-top: auto; }
+.task > .dim { margin-bottom: .375rem; }
+.task__k { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.task--SD .task__k { color: var(--sd-ink); }
+.task--MM .task__k { color: var(--mm-ink); }
+.task__k .link { margin-left: auto; font-weight: 400; }
+.lamp { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--lamp); color: #2a0b04; }
+.lamp .ic { width: 1.1rem; }
+@container col (min-width: 640px) {
+  .task.is-first { grid-column: span 2; }
+  .task.is-first h3 { font-size: 1.375rem; }
+}
+@container col (min-width: 1180px) {
+  .tasks { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .task { grid-column: span 3; }
+  .task.is-first { grid-column: span 6; }
+  .task:nth-child(n + 4) { grid-column: span 4; }
+  .tasks:not(:has(.is-first)) .task { grid-column: span 4; }
+}
+.alldone { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--sh0); }
+.alldone > .ic { width: 2.5rem; height: 2.5rem; color: var(--pos); }
+.alldone h2 { margin: 0; }
+.alldone div { flex: 1; }
+.spaces { display: grid; gap: 1.75rem 1.5rem; }
+@container col (min-width: 1180px) { .spaces { grid-template-columns: 1fr 1fr; } }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.tiles .is-wide { grid-column: span 2; }
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: .125rem;
+  height: 100%;
+  min-height: 8.5rem;
+  padding: .875rem 1rem;
+  border-radius: .75rem;
+  background: var(--surface);
+  box-shadow: var(--sh0);
+  color: var(--text);
+  text-decoration: none;
+  transition: box-shadow .15s;
+}
+.tile:hover { box-shadow: 0 0 0 2px var(--tone); }
+.tile h3 { padding-right: 1.75rem; }
+.tile--SD, .tile--desk { --tone: var(--sd-ink); }
+.tile--MM { --tone: var(--mm-ink); }
+.tile__i { position: absolute; top: .75rem; right: .75rem; color: var(--tone); }
+.tile__n { align-self: end; }
+.tile__n b { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile__g { position: absolute; right: 1rem; bottom: .875rem; width: 10rem; }
+.tile__g > small { display: block; margin-bottom: .25rem; color: var(--label); font-size: .8125rem; }
+.minicols { position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: flex-end; gap: 4px; width: 7.5rem; height: 3.5rem; }
+.minicols i { flex: 1; height: var(--size); border-radius: 2px 2px 0 0; background: var(--tone); }
+@media (max-width: 599px) {
+  .home { gap: 1.5rem; padding-top: 1.25rem; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tile__g { width: 8.5rem; }
+}

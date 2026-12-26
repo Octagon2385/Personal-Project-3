@@ -1,0 +1,89 @@
+/* The sourcing plan, and the dialogs for goods receipts and purchase orders. */
+.splan { container: splan / inline-size; display: grid; gap: .875rem; }
+.splan__say { margin-bottom: 1rem; }
+.splan__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  padding: .875rem 1rem;
+  border-radius: .75rem;
+  background: var(--neu-bg);
+  transition: background-color .2s;
+}
+.splan__head.is-good { background: var(--pos-bg); }
+.splan__head.is-bad { background: var(--neg-bg); }
+.splan__date { display: grid; }
+.splan__date > b { font-size: 1.75rem; line-height: 1.15; }
+.splan__date small { color: var(--label); }
+.splan__cost { display: grid; align-content: center; min-width: 17rem; }
+.splan__cost div { display: flex; justify-content: space-between; gap: 1rem; }
+.splan__cost dt { color: var(--label); }
+.splan__cost dd { font-variant-numeric: tabular-nums; }
+.splan__cost .is-total { margin-top: .125rem; padding-top: .125rem; border-top: 1px solid var(--line-strong); font-weight: 700; }
+.splan__cover { display: flex; align-items: center; gap: .875rem; }
+.splan__cover p { flex: none; }
+.splan__bar {
+  flex: 1;
+  display: flex;
+  height: 1.375rem;
+  border-radius: .375rem;
+  overflow: hidden;
+  background: repeating-linear-gradient(-45deg, var(--neu-bg) 0 6px, var(--line) 6px 8px);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.splan__bar i {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  background: var(--tone);
+  color: #fff;
+  font: 700 .8125rem/1 var(--font-text);
+  overflow: hidden;
+  transition: width .2s;
+}
+.splan__presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ssrc {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: .25rem .75rem;
+  padding: .5rem 0;
+  border-top: 1px solid var(--line);
+}
+.ssrc__i { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .5rem; background: var(--neu-bg); color: var(--label); }
+.is-used .ssrc__i { background: var(--tone); color: #fff; }
+.ssrc__n b { display: block; line-height: 1.25; }
+.ssrc__f { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.ssrc__f dt { color: var(--label); font-size: .8125rem; }
+.ssrc__q { display: flex; align-items: center; gap: .125rem; }
+.ssrc__q .fld { flex: none; width: 3.75rem; margin-left: .25rem; }
+@container splan (max-width: 620px) {
+  .ssrc { grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .ssrc__f, .ssrc__q { grid-column: 1 / -1; }
+  .splan__cost { min-width: 100%; }
+}
+.grrow { display: grid; grid-template-columns: minmax(0, 1fr) 7rem 8rem; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.grrow :is(b + small, small + span) { display: block; }
+.grrows { margin-bottom: .75rem; }
+@media (max-width: 599px) {
+  .grrow { grid-template-columns: 1fr 1fr; }
+  .grrow > :first-child { grid-column: 1 / -1; }
+}
+.offers { display: grid; gap: .5rem; }
+.offer {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  gap: .75rem !important;
+  padding: .625rem .75rem;
+  border: 1px solid var(--btn-line);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.offer:has(:checked) { border-color: var(--select-line); background: var(--select); }
+.offer input { position: absolute; opacity: 0; }
+.offer__n { flex: 1; }
+.offer__n :is(b, small) { display: block; }
+.offer__n small { color: var(--label); }
+.convert__t { font-weight: 700; font-size: 1rem; }

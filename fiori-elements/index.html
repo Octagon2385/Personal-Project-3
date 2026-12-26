@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order to Delivery</title>
+  <meta name="description" content="A mockup of SAP Fiori elements apps for sales and purchasing, with an X-ray view of the annotations and extensions behind them.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23bfe6d3'/%3E%3Cpath d='M8 9h16v5H8z' fill='%2346123a'/%3E%3Cpath d='M10.500 17h8v4a4 4 0 0 1-8 0zM18.500 18h2.200a1.700 1.700 0 0 1 0 3.400h-2.200' fill='none' stroke='%2346123a' stroke-width='2'/%3E%3C/svg%3E">
+  <!-- Also in brand.css, but Chrome can miss it there when the page is shown before that file has loaded. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="stylesheet" href="../shared/brand.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/frame.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/drawings.css">
+  <link rel="stylesheet" href="css/sourcing.css">
+  <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="css/xray.css">
+</head>
+<body>
+  <div class="frame">
+    <header class="shell" id="shell"></header>
+    <div class="adaptbar" id="adaptbar" hidden></div>
+    <main class="stage" id="stage">
+      <div class="cols" id="cols">
+        <section class="col" id="home" aria-label="Home" hidden></section>
+        <section class="col" id="begin" aria-label="List" hidden></section>
+        <div class="sep" id="sep" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Column width" aria-valuemin="28" aria-valuemax="62" data-pass hidden></div>
+        <section class="col" id="mid" aria-label="Document" hidden></section>
+        <section class="col" id="desk" aria-label="Shortage desk" hidden></section>
+      </div>
+    </main>
+    <aside class="panel" id="panel" aria-label="X-ray and extensions" hidden></aside>
+    <p class="notice">Mockup with invented data. Not affiliated with SAP.</p>
+  </div>
+  <p class="sr" id="live" role="status"></p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+  <script src="../shared/supply.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/extensions.js"></script>
+  <script src="js/ext-list.js"></script>
+  <script src="js/ext-object.js"></script>
+  <script src="js/ext-behaviour.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/drawings.js"></script>
+  <script src="js/sourcing.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/defs.js"></script>
+  <script src="js/defs-sales.js"></script>
+  <script src="js/defs-purchasing.js"></script>
+  <script src="js/annotations.js"></script>
+  <script src="js/list.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/object.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/desk.js"></script>
+  <script src="js/adapt.js"></script>
+  <script src="js/code.js"></script>
+  <script src="js/jumps.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/xray.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

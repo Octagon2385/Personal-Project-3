@@ -7,11 +7,12 @@ A portfolio piece with design mockups for SAP SD and MM, reached from one main p
 ## Stack
 
 - HTML, CSS and JavaScript with no framework, dependencies or build step.
+- Freestyle site: WebGL 2, with a flat 2D version as the fallback.
 - Fonts: Anybody and Hanken Grotesk, stored in `shared/fonts` with their licences.
 
 ## Current status
 
-The shared data is done and tested. The three pages are being built.
+All three pages are built and checked in Chrome. Not checked: Firefox, Safari, real phones, screen readers, sound, and the 3D view on a computer without a dedicated graphics card. The UI5 code samples have not been run in a real SAPUI5 app.
 
 ## Constraints
 
