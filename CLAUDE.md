@@ -14,7 +14,7 @@ Read `docs/design.md` before changing a page. Its rules apply to every page.
 ## Code layout
 
 - `shared/`: `supply.js` (all the data and business rules), `brand.css` (fonts, colours, page transitions).
-- `index.html` and `main/`: the main page. `flow.js` runs the order through the pipes.
+- `index.html` and `main/`: the main page. `flow.js` runs the order through the pipes, `tubes.js` shades the glass pipework, and `glass.css` with `lens.js` makes the glass surfaces. Add the class `glass` to an element to give it the look.
 - `fiori-elements/`: Order to Delivery. The extension catalogue is in `js/extensions.js` and the `js/ext-*.js` files, and X-ray mode is in `js/xray.js`.
 - `freestyle/`: Supply Live. `js/story.js` holds the shortage logic, `js/renderer.js` the WebGL view, `js/flat.js` the 2D fallback.
 - Every page repeats the page transition rule inside its `<head>`, because Chrome can miss it in `brand.css`.

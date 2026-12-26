@@ -1,0 +1,59 @@
+/* One recipe for every glass surface: a tint, a soft backdrop, a lit rim and a bright spot under the pointer.
+   lens.js sets --lens, which bends the backdrop at the edges. */
+.glass {
+  --tint: rgb(255 255 255 / .34);
+  --tint-low: rgb(255 255 255 / .16);
+  --rim: rgb(255 255 255 / .95);
+  --rim-low: rgb(255 255 255 / .28);
+  --frost: 2.6;
+  position: relative;
+  background: linear-gradient(160deg, var(--tint), var(--tint-low) 62%, var(--tint));
+  -webkit-backdrop-filter: blur(9px) saturate(1.6);
+  backdrop-filter: var(--lens, blur(9px)) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .22),
+    inset 0 10px 18px -10px rgb(255 255 255 / .85),
+    inset 0 -12px 20px -12px rgb(255 255 255 / .6),
+    0 1px 2px rgb(20 60 55 / .22),
+    0 18px 34px -8px rgb(20 60 55 / .32);
+}
+.glass::before, .glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+/* The rim catches light top left and bottom right. */
+.glass::before {
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--rim), var(--rim-low) 32%, var(--rim-low) 66%, var(--rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass::after {
+  background: radial-gradient(220px circle at var(--shine-x, 50%) var(--shine-y, 0), rgb(255 255 255 / .42), transparent 70%);
+  opacity: 0;
+  transition: opacity .35s;
+}
+.glass:hover::after { opacity: 1; }
+
+.glass-plum {
+  --tint: rgb(74 10 60 / .84);
+  --tint-low: rgb(74 10 60 / .7);
+  --rim: rgb(255 226 245 / .85);
+  --rim-low: rgb(255 226 245 / .16);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 226 245 / .1),
+    inset 0 12px 20px -12px rgb(255 214 240 / .6),
+    inset 0 -14px 22px -14px rgb(255 170 220 / .5),
+    0 1px 2px rgb(40 10 34 / .3),
+    0 18px 34px -8px rgb(40 10 34 / .45);
+}
+.glass-plum::after { background: radial-gradient(220px circle at var(--shine-x, 50%) var(--shine-y, 0), rgb(255 190 228 / .3), transparent 70%); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { --tint: rgb(246 252 250 / .9); --tint-low: rgb(246 252 250 / .82); }
+  .glass-plum { --tint: var(--plum); --tint-low: var(--plum); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass { --tint: #f7fcfa; --tint-low: #f7fcfa; }
+  .glass-plum { --tint: var(--plum); --tint-low: var(--plum); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass::after { transition: none; }
+}
